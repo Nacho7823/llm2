@@ -205,6 +205,27 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
                         <div className="text-[10px] text-[var(--text)] font-mono opacity-70">
                           {server.type === 'remote' ? server.url : server.command?.join(' ')}
                         </div>
+                        {testResults[id] && (
+                          <div className={`mt-1 text-[10px] font-medium flex items-center gap-1 ${
+                            testResults[id].success ? 'text-green-500' : 'text-red-500'
+                          }`}>
+                            {testResults[id].success ? (
+                              <>
+                                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                </svg>
+                                {testResults[id].message}
+                              </>
+                            ) : (
+                              <>
+                                <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                                {testResults[id].message}
+                              </>
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
