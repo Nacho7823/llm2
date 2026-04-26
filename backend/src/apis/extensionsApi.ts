@@ -9,7 +9,7 @@ import {
 
 export function registerExtensionsApi(fastify: FastifyInstance): void {
   fastify.get('/api/extensions', async () => {
-    return { extensions: getExtensions() };
+    return getExtensions();
   });
 
   fastify.get<{ Params: { id: string } }>('/api/extensions/:id', async (request) => {
@@ -44,6 +44,6 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
 
   fastify.post('/api/extensions/reload', async () => {
     discoverExtensions();
-    return { extensions: getExtensions() };
+    return getExtensions();
   });
 }

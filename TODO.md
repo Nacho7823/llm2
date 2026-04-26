@@ -1,0 +1,1 @@
+revisa porque hay muchas interfaces dispersas, deben estar en shared/types

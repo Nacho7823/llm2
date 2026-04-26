@@ -42,16 +42,16 @@ export function useChat() {
     store.setLoading(true);
     store.setStreaming(true);
 
+    const assistantMessage: Message = {
+      id: crypto.randomUUID(),
+      role: 'assistant',
+      content: '',
+      timestamp: Date.now()
+    };
+
+    store.addMessage(activeChat.id, assistantMessage);
+
     try {
-      const assistantMessage: Message = {
-        id: crypto.randomUUID(),
-        role: 'assistant',
-        content: '',
-        timestamp: Date.now()
-      };
-
-      store.addMessage(activeChat.id, assistantMessage);
-
       let accumulatedContent = '';
       const response = await llmService.chat(
         [...activeChat.messages, userMessage],

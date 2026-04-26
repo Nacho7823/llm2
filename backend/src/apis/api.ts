@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { Message, Chat } from '../../shared/types';
+import type { Message, Chat } from 'shared/types';
 import type { AppConfig } from '../config.js';
 import { loadConfig, getConfig, updateConfigApp, getLLMConfig, getProviderConfig, updateProviderConfig, resetConfig } from '../config.js';
 import { registerLLMApi } from './llmApi.js';

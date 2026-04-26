@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import type { Message } from '../../shared/types';
+import type { Message } from 'shared/types';
 import type { LLMConfig } from '../config.js';
 import { chat, streamChat } from '../llms/llm.js';
 import { Readable } from 'stream';
@@ -24,15 +24,19 @@ export function registerLLMApi(fastify: FastifyInstance): void {
           read() {}
         });
 
-        reply.send(streamObj);
+        streamObj.push(`data: ${JSON.stringify({ choices: [{ delta: { content: '' } }] })}\n\n`);
 
-        const fullText = await streamChat({ messages, config }, (chunk) => {
+        streamChat({ messages, config }, (chunk) => {
           streamObj.push(`data: ${JSON.stringify({ choices: [{ delta: { content: chunk } }] })}\n\n`);
+        }).then((fullText) => {
+          streamObj.push('data: [DONE]\n\n');
+          streamObj.push(null);
+        }).catch((err) => {
+          streamObj.push(`data: ${JSON.stringify({ error: err.message })}\n\n`);
+          streamObj.push(null);
         });
 
-        streamObj.push('data: [DONE]\n\n');
-        streamObj.push(null);
-        return reply;
+        return reply.send(streamObj);
       }
 
       const text = await chat({ messages, config });

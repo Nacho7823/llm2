@@ -9,7 +9,10 @@ export function useConfig() {
     try {
       store.setLoading(true);
       const config = await configService.getConfig();
-      store.setConfig(config);
+      store.setConfig({
+        ...config,
+        mcp: config.mcp || { servers: {} }
+      });
     } catch (error) {
       store.setError(error instanceof Error ? error.message : 'Failed to load config');
     } finally {

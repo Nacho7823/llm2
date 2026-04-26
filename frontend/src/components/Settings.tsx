@@ -21,7 +21,9 @@ interface MCPServerFormData {
 export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsProps) {
   const [localLLM, setLocalLLM] = useState(config.llm);
   const [isSaving, setIsSaving] = useState(false);
-  const [mcpServers, setMcpServers] = useState<Record<string, MCPServer>>(config.mcp?.servers || {});
+  const [mcpServers, setMcpServers] = useState<Record<string, MCPServer>>(
+    config.mcp?.servers || config.mcp || {}
+  );
   const [showMCPForm, setShowMCPForm] = useState(false);
   const [mcpForm, setMcpForm] = useState<MCPServerFormData>({
     type: 'remote',
@@ -241,13 +243,13 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
                   Delete
                 </button>
               </div>
+              {testResults[id] && (
+                <div class={`text-xs mt-1 ${testResults[id].success ? 'text-green-500' : 'text-red-500'}`}>
+                  {testResults[id].message}
+                </div>
+              )}
             </div>
           ))}
-          {testResults[id] && (
-            <div class={`text-sm ${testResults[id].success ? 'text-green-500' : 'text-red-500'}`}>
-              {testResults[id].message}
-            </div>
-          )}
         </div>
 
         {showMCPForm ? (
