@@ -186,12 +186,31 @@ export function registerMCPApi(fastify: FastifyInstance): void {
           ...server.headers
         };
 
-        const response = await fetch(server.url, {
+        const initResponse = await fetch(server.url, {
           method: 'POST',
           headers,
           body: JSON.stringify({
             jsonrpc: '2.0',
             id: 1,
+            method: 'initialize',
+            params: {
+              protocolVersion: '2025-11-25',
+              capabilities: {},
+              clientInfo: { name: 'modlm', version: '1.0.0' }
+            }
+          })
+        });
+
+        if (!initResponse.ok) {
+          return { success: false, error: `Initialize failed: HTTP ${initResponse.status}` };
+        }
+
+        const response = await fetch(server.url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            jsonrpc: '2.0',
+            id: 2,
             method: 'tools/list',
             params: {}
           })
