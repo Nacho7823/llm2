@@ -1,9 +1,10 @@
 import { readdirSync, readFileSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
+import path from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const EXTENSIONS_DIR = join(__dirname, '..', '..', 'extensions');
+const EXTENSIONS_DIR = path.resolve(process.cwd(), '../extensions');
 
 export interface Extension {
   id: string;

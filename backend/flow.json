@@ -1,0 +1,38 @@
+{
+  "nodes": [
+    {
+      "id": "start-1",
+      "type": "input",
+      "position": {
+        "x": 250,
+        "y": 50
+      },
+      "data": {
+        "label": "Start Flow"
+      },
+      "measured": {
+        "width": 150,
+        "height": 38
+      }
+    },
+    {
+      "id": "agent-1777227722225",
+      "type": "agent",
+      "position": {
+        "x": 237.96317531959494,
+        "y": 168.2031109754766
+      },
+      "data": {
+        "label": "Research Assistant Agent",
+        "role": "Data Scientist Expert",
+        "instructions": ""
+      },
+      "measured": {
+        "width": 177,
+        "height": 108
+      },
+      "selected": true
+    }
+  ],
+  "edges": []
+}

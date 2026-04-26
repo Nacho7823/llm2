@@ -1,6 +1,11 @@
 import { useExtensions } from '../hooks';
 import { useNavigate } from 'react-router-dom';
 
+interface ExtensionUI {
+  route: string;
+  title: string;
+}
+
 export function ExtensionsPage() {
   const { extensions, isLoading, toggleExtension, loadExtensions } = useExtensions();
   const navigate = useNavigate();
@@ -48,7 +53,7 @@ export function ExtensionsPage() {
         )}
 
         <div class="space-y-4">
-          {extensions.map((ext) => (
+          {Array.isArray(extensions) && extensions.map((ext) => (
             <div
               key={ext.id}
               class="bg-[var(--border)] rounded-xl p-5 flex items-center justify-between"
@@ -59,6 +64,12 @@ export function ExtensionsPage() {
                 <p class="text-xs text-[var(--text)] mt-1 opacity-70">v{ext.version}</p>
               </div>
               <div class="flex items-center gap-3">
+                <button
+                  onClick={() => navigate(`/extensions/${ext.id}`)}
+                  class="px-4 py-2 rounded-lg bg-[var(--bg)] text-[var(--text-h)] hover:bg-[var(--bg)]/80"
+                >
+                  Open
+                </button>
                 <button
                   onClick={() => toggleExtension(ext.id)}
                   class={`px-4 py-2 rounded-lg transition-all ${

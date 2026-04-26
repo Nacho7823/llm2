@@ -1,9 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-const mockRegister = vi.fn();
-const mockGet = vi.fn((path, handler) => ({ method: 'GET', path, handler }));
-const mockPost = vi.fn((path, handler) => ({ method: 'POST', path, handler }));
-
+// First, mock the modules
 vi.mock('../extensions/extensions.js', () => ({
   discoverExtensions: vi.fn(),
   getExtensions: vi.fn().mockReturnValue([]),
@@ -11,6 +8,19 @@ vi.mock('../extensions/extensions.js', () => ({
   disableExtension: vi.fn().mockResolvedValue(undefined),
   getExtensionManifest: vi.fn()
 }));
+
+vi.mock('fs/promises', () => ({
+  default: {
+    readFile: vi.fn(),
+    writeFile: vi.fn(),
+    readdir: vi.fn(),
+    access: vi.fn()
+  }
+}));
+
+const mockRegister = vi.fn();
+const mockGet = vi.fn((path, handler) => ({ method: 'GET', path, handler }));
+const mockPost = vi.fn((path, handler) => ({ method: 'POST', path, handler }));
 
 describe('Extensions API Module', () => {
   let mockFastify: any;
@@ -36,6 +46,49 @@ describe('Extensions API Module', () => {
       expect(mockPost).toHaveBeenCalledWith('/api/extensions/:id/enable', expect.any(Function));
       expect(mockPost).toHaveBeenCalledWith('/api/extensions/:id/disable', expect.any(Function));
       expect(mockPost).toHaveBeenCalledWith('/api/extensions/reload', expect.any(Function));
+      expect(mockPost).toHaveBeenCalledWith('/api/extensions/:id/call', expect.any(Function));
+    });
+  });
+
+  describe('POST /api/extensions/:id/call', () => {
+    it('should handle filesystem.read call', async () => {
+      const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
+      const { getExtensions } = await import('../extensions/extensions.js');
+      const fs = (await import('fs/promises')).default;
+
+      vi.mocked(getExtensions).mockReturnValue([
+        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', enabled: true, state: 'enable' as const }
+      ]);
+      vi.mocked(fs.readFile).mockResolvedValue('file content' as any);
+
+      registerExtensionsApi(mockFastify);
+
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')[1];
+      
+      const result = await handler({ 
+        params: { id: 'test-ext' },
+        body: { method: 'filesystem.read', args: { path: 'test.txt' } }
+      });
+
+      expect(result).toEqual({ result: 'file content' });
+    });
+
+    it('should throw error if extension is disabled', async () => {
+      const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
+      const { getExtensions } = await import('../extensions/extensions.js');
+
+      vi.mocked(getExtensions).mockReturnValue([
+        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', enabled: false, state: 'disable' as const }
+      ]);
+
+      registerExtensionsApi(mockFastify);
+
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')[1];
+
+      await expect(handler({ 
+        params: { id: 'test-ext' },
+        body: { method: 'filesystem.read', args: { path: 'test.txt' } }
+      })).rejects.toThrow('Extension test-ext is not enabled');
     });
   });
 
@@ -44,7 +97,7 @@ describe('Extensions API Module', () => {
       const { getExtensions } = await import('../extensions/extensions.js');
       const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
 
-      vi.mocked(getExtensions).mockReturnValueOnce([
+      vi.mocked(getExtensions).mockReturnValue([
         { id: 'ext1', name: 'Ext 1', description: 'Test', version: '1.0', enabled: true, state: 'enable' as const },
         { id: 'ext2', name: 'Ext 2', description: 'Test 2', version: '1.0', enabled: false, state: 'disable' as const }
       ]);
@@ -64,7 +117,7 @@ describe('Extensions API Module', () => {
       const { getExtensions } = await import('../extensions/extensions.js');
       const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
 
-      vi.mocked(getExtensions).mockReturnValueOnce([
+      vi.mocked(getExtensions).mockReturnValue([
         { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', enabled: true, state: 'enable' as const }
       ]);
 
@@ -80,7 +133,7 @@ describe('Extensions API Module', () => {
       const { getExtensions } = await import('../extensions/extensions.js');
       const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
 
-      vi.mocked(getExtensions).mockReturnValueOnce([]);
+      vi.mocked(getExtensions).mockReturnValue([]);
 
       registerExtensionsApi(mockFastify);
 
@@ -95,11 +148,12 @@ describe('Extensions API Module', () => {
       const { getExtensionManifest } = await import('../extensions/extensions.js');
       const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
 
-      vi.mocked(getExtensionManifest).mockReturnValueOnce({
+      vi.mocked(getExtensionManifest).mockReturnValue({
         id: 'test-ext',
         name: 'Test Extension',
         version: '1.0.0',
-        description: 'A test extension'
+        description: 'A test extension',
+        enabled: true
       });
 
       registerExtensionsApi(mockFastify);
@@ -115,7 +169,7 @@ describe('Extensions API Module', () => {
       const { getExtensionManifest } = await import('../extensions/extensions.js');
       const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
 
-      vi.mocked(getExtensionManifest).mockReturnValueOnce(undefined);
+      vi.mocked(getExtensionManifest).mockReturnValue(undefined);
 
       registerExtensionsApi(mockFastify);
 
@@ -160,8 +214,8 @@ describe('Extensions API Module', () => {
       const { discoverExtensions, getExtensions } = await import('../extensions/extensions.js');
       const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
 
-      vi.mocked(discoverExtensions).mockReturnValueOnce([]);
-      vi.mocked(getExtensions).mockReturnValueOnce([]);
+      vi.mocked(discoverExtensions).mockReturnValue([]);
+      vi.mocked(getExtensions).mockReturnValue([]);
 
       registerExtensionsApi(mockFastify);
 

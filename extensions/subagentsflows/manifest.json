@@ -1,0 +1,14 @@
+{
+  "id": "subagentsflows",
+  "name": "Sub-agents Flows",
+  "version": "1.0.0",
+  "description": "Create and manage sub-agent workflows with visual graph editor",
+  "author": "modlm",
+  "enabled": false,
+  "ui": {
+    "route": "/extensions/subagentsflows",
+    "title": "Sub-agents Flows"
+  },
+  "entry": "index.html",
+  "apis": ["filesystem", "llmapi", "eventbus"]
+}

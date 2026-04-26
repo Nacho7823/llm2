@@ -1,0 +1,7 @@
+{
+  "id": "folderdiffviewer",
+  "name": "Git Diff Viewer",
+  "version": "1.0.0",
+  "description": "View git diffs between branches or commits",
+  "enabled": false
+}

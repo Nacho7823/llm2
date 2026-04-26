@@ -10,7 +10,8 @@ export const extensionsService = {
       throw new Error(`Get extensions error: ${response.statusText}`);
     }
 
-    return response.json();
+    const data = await response.json();
+    return data.extensions || data;
   },
 
   async getExtension(id: string): Promise<Extension> {
