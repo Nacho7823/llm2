@@ -23,6 +23,9 @@ const EXTENSIONS_ROOT = path.resolve(__dirname, '../../../extensions');
 const DEV_MODE = process.env.NODE_ENV !== 'production';
 
 export function registerExtensionsApi(fastify: FastifyInstance): void {
+  // Discovery on startup
+  discoverExtensions();
+
   // Register static file serving for extensions
   fastify.register(fastifyStatic, {
     root: EXTENSIONS_ROOT,
@@ -159,11 +162,13 @@ async function handleBashCall(action: string, args: any) {
 async function handleLLMCall(action: string, args: any) {
   switch (action) {
     case 'chat':
+      // console.log('[ExtensionsAPI] Handling LLM chat call:', JSON.stringify(args, null, 2));
       const response = await chat({
         messages: args.messages,
         config: args.config || {}
       });
-      return { result: response };
+      // console.log('[ExtensionsAPI] LLM Response type:', typeof response);
+      return { result: { text: response } };
     default:
       throw new Error(`Unknown LLM action: ${action}`);
   }

@@ -60,7 +60,7 @@ export function ExtensionLoader({ extensionId }: ExtensionLoaderProps) {
           ref={iframeRef}
           src={extensionUrl}
           className="w-full h-full border-0"
-          sandbox="allow-scripts allow-same-origin"
+          sandbox="allow-scripts allow-same-origin allow-modals allow-popups allow-forms"
           onLoad={handleLoad}
         />
       )}

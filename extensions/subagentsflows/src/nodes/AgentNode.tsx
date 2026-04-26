@@ -1,84 +1,155 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 
+const statusColors: Record<string, string> = {
+  idle: '#94a3b8',
+  running: '#3b82f6',
+  completed: '#10b981',
+  error: '#ef4444'
+};
+
 export function AgentNode({ data, selected }: NodeProps) {
+  const status = (data.status as string) || 'idle';
+  const statusColor = statusColors[status] || statusColors.idle;
+
   return (
     <div 
-      className="agent-node-container"
+      className={`agent-node ${status === 'running' ? 'pulse-animation' : ''}`}
       style={{
         minWidth: '220px',
+        minHeight: '80px',
         borderRadius: '12px',
-        border: selected ? '2px solid #3b82f6' : '1px solid #e2e8f0',
+        border: selected ? `2px solid ${statusColor}` : `1px solid ${statusColor}44`,
         backgroundColor: '#ffffff',
-        boxShadow: selected ? '0 0 0 4px rgba(59, 130, 246, 0.1), 0 4px 6px -1px rgba(0, 0, 0, 0.1)' : '0 1px 3px rgba(0, 0, 0, 0.1)',
-        transition: 'all 0.2s ease',
+        boxShadow: selected ? `0 0 0 4px ${statusColor}22, 0 10px 15px -3px rgba(0, 0, 0, 0.1)` : '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+        display: 'flex',
+        flexDirection: 'column',
+        overflow: 'hidden',
         pointerEvents: 'all',
-        cursor: 'pointer'
+        cursor: 'pointer',
+        animation: status === 'running' ? 'pulse 2s infinite' : 'none'
       }}
     >
-      {/* Header */}
+      <style>
+        {`
+          @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 ${statusColor}44; }
+            70% { box-shadow: 0 0 0 10px ${statusColor}00; }
+            100% { box-shadow: 0 0 0 0 ${statusColor}00; }
+          }
+        `}
+      </style>
+      {/* Header Bar */}
       <div 
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
           padding: '12px',
-          borderBottom: '1px solid #f1f5f9',
-          backgroundColor: selected ? '#eff6ff' : '#f8fafc',
-          borderTopLeftRadius: '10px',
-          borderTopRightRadius: '10px'
+          backgroundColor: selected ? `${statusColor}11` : '#f8fafc',
+          borderBottom: '1px solid #f1f5f9'
         }}
       >
         <div style={{
-          height: '32px',
-          width: '32px',
+          height: '36px',
+          width: '36px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          borderRadius: '8px',
-          backgroundColor: selected ? '#3b82f6' : '#94a3b8',
-          color: '#ffffff'
+          borderRadius: '10px',
+          backgroundColor: statusColor,
+          color: '#ffffff',
+          flexShrink: 0
         }}>
-          <svg style={{ height: '18px', width: '18px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
+          {status === 'running' ? (
+            <svg style={{ height: '20px', width: '20px', animation: 'spin 2s linear infinite' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          ) : status === 'completed' ? (
+            <svg style={{ height: '20px', width: '20px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+            </svg>
+          ) : (
+            <svg style={{ height: '20px', width: '20px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          )}
         </div>
-        <div style={{ flex: 1, overflow: 'hidden' }}>
-          <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ 
+            fontSize: '14px', 
+            fontWeight: '700', 
+            color: '#1e293b', 
+            whiteSpace: 'nowrap', 
+            overflow: 'hidden', 
+            textOverflow: 'ellipsis' 
+          }}>
             {data.label as string || 'New Agent'}
           </div>
-          <div style={{ fontSize: '10px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.025em' }}>
+          <div style={{ 
+            fontSize: '10px', 
+            fontWeight: '600', 
+            color: '#64748b', 
+            textTransform: 'uppercase', 
+            letterSpacing: '0.05em' 
+          }}>
             Agent Unit
           </div>
         </div>
       </div>
 
-      {/* Body */}
-      <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <div>
-          <label style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Active Role</label>
+      {/* Content Area */}
+      <div style={{ padding: '12px', flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <label style={{ fontSize: '9px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Role</label>
           <div style={{ 
-            marginTop: '4px', 
-            fontSize: '12px', 
-            fontWeight: '500', 
-            color: '#334155', 
+            fontSize: '11px', 
+            fontWeight: '600', 
+            color: '#475569', 
             backgroundColor: '#f1f5f9', 
             padding: '4px 8px', 
-            borderRadius: '4px', 
+            borderRadius: '6px',
             border: '1px solid #e2e8f0',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis'
           }}>
-            {data.role as string || 'Not configured'}
+            {data.role as string || 'None'}
           </div>
         </div>
         
         {data.instructions && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '10px', color: '#16a34a', fontWeight: '600' }}>
-            <svg style={{ height: '12px', width: '12px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" />
-            </svg>
-            Prompt Configured
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            gap: '6px', 
+            fontSize: '10px', 
+            color: '#059669', 
+            fontWeight: '700',
+            marginTop: '2px'
+          }}>
+            <div style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981' }}></div>
+            Prompt Active
+          </div>
+        )}
+        
+        {data.output && (
+          <div style={{ 
+            marginTop: '4px',
+            padding: '8px',
+            backgroundColor: '#f8fafc',
+            borderRadius: '6px',
+            border: '1px solid #e2e8f0',
+            fontSize: '10px',
+            color: '#475569',
+            maxHeight: '60px',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            display: '-webkit-box',
+            WebkitLineClamp: 3,
+            WebkitBoxOrient: 'vertical'
+          }}>
+            <strong>Result:</strong> {data.output as string}
           </div>
         )}
       </div>
@@ -86,12 +157,24 @@ export function AgentNode({ data, selected }: NodeProps) {
       <Handle 
         type="target" 
         position={Position.Left} 
-        style={{ width: '10px', height: '10px', background: '#94a3b8', border: '2px solid #ffffff' }} 
+        style={{ 
+          width: '12px', 
+          height: '12px', 
+          background: '#ffffff', 
+          border: '3px solid #3b82f6',
+          left: '-6px'
+        }} 
       />
       <Handle 
         type="source" 
         position={Position.Right} 
-        style={{ width: '10px', height: '10px', background: '#94a3b8', border: '2px solid #ffffff' }} 
+        style={{ 
+          width: '12px', 
+          height: '12px', 
+          background: '#ffffff', 
+          border: '3px solid #3b82f6',
+          right: '-6px'
+        }} 
       />
     </div>
   );

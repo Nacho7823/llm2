@@ -13,7 +13,8 @@
       "measured": {
         "width": 150,
         "height": 38
-      }
+      },
+      "selected": false
     },
     {
       "id": "agent-1777227722225",
@@ -28,11 +29,18 @@
         "instructions": ""
       },
       "measured": {
-        "width": 177,
-        "height": 108
+        "width": 240,
+        "height": 128
       },
-      "selected": true
+      "selected": false
     }
   ],
-  "edges": []
+  "edges": [
+    {
+      "source": "start-1",
+      "target": "agent-1777227722225",
+      "animated": true,
+      "id": "xy-edge__start-1-agent-1777227722225"
+    }
+  ]
 }
