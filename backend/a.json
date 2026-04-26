@@ -1,0 +1,166 @@
+{
+  "nodes": [
+    {
+      "id": "start-1",
+      "type": "input",
+      "position": {
+        "x": 43.25625973366715,
+        "y": 133.6012938781892
+      },
+      "data": {
+        "label": "Start Flow"
+      },
+      "measured": {
+        "width": 150,
+        "height": 38
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "agent-1777229983663",
+      "type": "agent",
+      "position": {
+        "x": 325.9657796626344,
+        "y": 14.506241573282288
+      },
+      "data": {
+        "label": "buscador",
+        "role": "General Assistant",
+        "instructions": "escribe sobre el problema de los llm"
+      },
+      "measured": {
+        "width": 300,
+        "height": 153
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "agent-1777229998996",
+      "type": "agent",
+      "position": {
+        "x": 699.2722443762337,
+        "y": 242.6584637648594
+      },
+      "data": {
+        "label": "New Agent",
+        "role": "General Assistant",
+        "instructions": "genera un resumen"
+      },
+      "measured": {
+        "width": 300,
+        "height": 153
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "fork-1777231484621",
+      "type": "fork",
+      "position": {
+        "x": 706.4774119129843,
+        "y": 106.61593183143603
+      },
+      "data": {
+        "label": "Fork"
+      },
+      "measured": {
+        "width": 300,
+        "height": 99
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "agent-1777231513865",
+      "type": "agent",
+      "position": {
+        "x": 743.678041164962,
+        "y": 464.181772845085
+      },
+      "data": {
+        "label": "New Agent",
+        "role": "General Assistant",
+        "instructions": ""
+      },
+      "measured": {
+        "width": 300,
+        "height": 132
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "condition-1777231518741",
+      "type": "condition",
+      "position": {
+        "x": 1213.4713703750342,
+        "y": 24.742387524774202
+      },
+      "data": {
+        "label": "Condition"
+      },
+      "measured": {
+        "width": 300,
+        "height": 99
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "join-1777231520754",
+      "type": "join",
+      "position": {
+        "x": 1077.1210509260497,
+        "y": 186.01274773450808
+      },
+      "data": {
+        "label": "Join"
+      },
+      "measured": {
+        "width": 300,
+        "height": 99
+      },
+      "selected": false,
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "start-1",
+      "target": "agent-1777229983663",
+      "animated": true,
+      "id": "xy-edge__start-1-agent-1777229983663",
+      "selected": false
+    },
+    {
+      "source": "agent-1777229983663",
+      "target": "fork-1777231484621",
+      "animated": true,
+      "id": "xy-edge__agent-1777229983663-fork-1777231484621"
+    },
+    {
+      "source": "fork-1777231484621",
+      "sourceHandle": "b",
+      "target": "agent-1777229998996",
+      "animated": true,
+      "id": "xy-edge__fork-1777231484621b-agent-1777229998996"
+    },
+    {
+      "source": "fork-1777231484621",
+      "sourceHandle": "a",
+      "target": "join-1777231520754",
+      "targetHandle": "a",
+      "animated": true,
+      "id": "xy-edge__fork-1777231484621a-join-1777231520754a"
+    },
+    {
+      "source": "agent-1777229998996",
+      "target": "join-1777231520754",
+      "targetHandle": "b",
+      "animated": true,
+      "id": "xy-edge__agent-1777229998996-join-1777231520754b"
+    }
+  ]
+}

@@ -15,9 +15,9 @@ export function AgentNode({ data, selected }: NodeProps) {
     <div 
       className={`agent-node ${status === 'running' ? 'pulse-animation' : ''}`}
       style={{
-        minWidth: '220px',
+        width: '300px',
         minHeight: '80px',
-        borderRadius: '12px',
+        borderRadius: '16px',
         border: selected ? `2px solid ${statusColor}` : `1px solid ${statusColor}44`,
         backgroundColor: '#ffffff',
         boxShadow: selected ? `0 0 0 4px ${statusColor}22, 0 10px 15px -3px rgba(0, 0, 0, 0.1)` : '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
@@ -27,7 +27,6 @@ export function AgentNode({ data, selected }: NodeProps) {
         overflow: 'hidden',
         pointerEvents: 'all',
         cursor: 'pointer',
-        animation: status === 'running' ? 'pulse 2s infinite' : 'none'
       }}
     >
       <style>
@@ -37,8 +36,29 @@ export function AgentNode({ data, selected }: NodeProps) {
             70% { box-shadow: 0 0 0 10px ${statusColor}00; }
             100% { box-shadow: 0 0 0 0 ${statusColor}00; }
           }
+          @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+          }
+          .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+          }
+          .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+          }
+          .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+          }
+          .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+          }
+          .pulse-animation {
+            animation: pulse 2s infinite;
+          }
         `}
       </style>
+      
       {/* Header Bar */}
       <div 
         style={{
@@ -79,7 +99,7 @@ export function AgentNode({ data, selected }: NodeProps) {
           <div style={{ 
             fontSize: '14px', 
             fontWeight: '700', 
-            color: '#1e293b', 
+            color: '#0f172a', 
             whiteSpace: 'nowrap', 
             overflow: 'hidden', 
             textOverflow: 'ellipsis' 
@@ -105,10 +125,10 @@ export function AgentNode({ data, selected }: NodeProps) {
           <div style={{ 
             fontSize: '11px', 
             fontWeight: '600', 
-            color: '#475569', 
-            backgroundColor: '#f1f5f9', 
-            padding: '4px 8px', 
-            borderRadius: '6px',
+            color: '#334155', 
+            backgroundColor: '#f8fafc', 
+            padding: '6px 10px', 
+            borderRadius: '8px',
             border: '1px solid #e2e8f0',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
@@ -124,7 +144,7 @@ export function AgentNode({ data, selected }: NodeProps) {
             alignItems: 'center', 
             gap: '6px', 
             fontSize: '10px', 
-            color: '#059669', 
+            color: '#10b981', 
             fontWeight: '700',
             marginTop: '2px'
           }}>
@@ -134,22 +154,24 @@ export function AgentNode({ data, selected }: NodeProps) {
         )}
         
         {data.output && (
-          <div style={{ 
-            marginTop: '4px',
-            padding: '8px',
-            backgroundColor: '#f8fafc',
-            borderRadius: '6px',
-            border: '1px solid #e2e8f0',
-            fontSize: '10px',
-            color: '#475569',
-            maxHeight: '60px',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            display: '-webkit-box',
-            WebkitLineClamp: 3,
-            WebkitBoxOrient: 'vertical'
-          }}>
-            <strong>Result:</strong> {data.output as string}
+          <div 
+            className="custom-scrollbar"
+            style={{ 
+              marginTop: '4px',
+              padding: '10px',
+              backgroundColor: '#f1f5f9',
+              borderRadius: '10px',
+              border: '1px solid #e2e8f0',
+              fontSize: '11px',
+              color: '#1e293b',
+              maxHeight: '120px',
+              overflowY: 'auto',
+              lineHeight: '1.5',
+              whiteSpace: 'pre-wrap'
+            }}
+          >
+            <strong style={{ color: '#475569', fontSize: '9px', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>Result</strong>
+            {data.output as string}
           </div>
         )}
       </div>
