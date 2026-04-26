@@ -1,16 +1,12 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react';
-
-const statusColors: Record<string, string> = {
-  idle: '#94a3b8',
-  running: '#3b82f6',
-  completed: '#10b981',
-  error: '#ef4444'
-};
+import { parseOptions, getStatusColor } from '../utils/flowUtils';
 
 export function ConditionalAgentNode({ data, selected }: NodeProps) {
   const status = (data.status as string) || 'idle';
-  const statusColor = statusColors[status] || statusColors.idle;
-  const options = Array.isArray(data.options) ? data.options : (typeof data.options === 'string' ? (data.options as string).split(',').map(s => s.trim()) : ['True', 'False']);
+  const statusColor = getStatusColor(status);
+  
+  // Parse options
+  const options = parseOptions(data.options);
 
   return (
     <div style={{
@@ -20,11 +16,21 @@ export function ConditionalAgentNode({ data, selected }: NodeProps) {
       backgroundColor: '#ffffff',
       display: 'flex',
       flexDirection: 'column',
-      overflow: 'hidden',
       boxShadow: selected ? `0 0 0 4px ${statusColor}22, 0 10px 15px -3px rgba(0, 0, 0, 0.1)` : '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
       transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+      position: 'relative'
     }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '12px', backgroundColor: '#f8fafc', borderBottom: '1px solid #f1f5f9' }}>
+      {/* Header */}
+      <div style={{ 
+        display: 'flex', 
+        alignItems: 'center', 
+        gap: '12px', 
+        padding: '12px', 
+        backgroundColor: '#f8fafc', 
+        borderBottom: '1px solid #f1f5f9',
+        borderTopLeftRadius: '16px',
+        borderTopRightRadius: '16px'
+      }}>
         <div style={{ 
           height: '36px', 
           width: '36px', 
@@ -42,32 +48,72 @@ export function ConditionalAgentNode({ data, selected }: NodeProps) {
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-            {data.label || 'Condition Agent'}
+            {data.label || 'Router Agent'}
           </div>
           <div style={{ fontSize: '10px', fontWeight: '600', color: '#64748b', textTransform: 'uppercase' }}>LLM ROUTER</div>
         </div>
       </div>
 
-      <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <div style={{ fontSize: '9px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Available Routes</div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-          {options.map((opt, i) => (
-            <div key={i} style={{ 
-              padding: '4px 8px', 
-              backgroundColor: data.output === opt ? '#fdf2f8' : '#f8fafc', 
-              borderRadius: '6px', 
-              fontSize: '10px', 
-              color: data.output === opt ? '#be185d' : '#475569', 
-              fontWeight: data.output === opt ? '700' : '500',
-              border: `1px solid ${data.output === opt ? '#fbcfe8' : '#e2e8f0'}`,
-              transition: 'all 0.2s'
-            }}>
-              {opt}
-            </div>
-          ))}
+      {/* Content Area */}
+      <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {/* Input Handle Label */}
+        <div style={{ position: 'relative' }}>
+           <div style={{ fontSize: '9px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Input</div>
+        </div>
+
+        {/* Routes List */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div style={{ fontSize: '9px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Routes</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            {options.map((opt, i) => (
+              <div 
+                key={i} 
+                className="route-row"
+                style={{ 
+                  position: 'relative',
+                  padding: '8px 12px', 
+                  backgroundColor: data.lastDecision === opt ? '#fdf2f8' : '#f8fafc', 
+                  borderRadius: '8px', 
+                  border: `1px solid ${data.lastDecision === opt ? '#fbcfe8' : '#e2e8f0'}`,
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  alignItems: 'center',
+                  minHeight: '32px'
+                }}
+              >
+                <span style={{ 
+                  fontSize: '11px', 
+                  color: data.lastDecision === opt ? '#be185d' : '#475569', 
+                  fontWeight: data.lastDecision === opt ? '700' : '600',
+                  marginRight: '8px'
+                }}>
+                  {opt}
+                </span>
+                
+                {/* Source Handle for this route */}
+                <Handle 
+                  type="source" 
+                  position={Position.Right} 
+                  id={opt} 
+                  style={{ 
+                    width: '14px', 
+                    height: '14px', 
+                    background: data.lastDecision === opt ? '#be185d' : '#ffffff', 
+                    border: `3px solid ${data.lastDecision === opt ? '#fbcfe8' : '#ec4899'}`, 
+                    right: '-18px', // Positioned relative to the row
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    zIndex: 10,
+                    boxShadow: data.lastDecision === opt ? '0 0 10px rgba(190, 24, 93, 0.4)' : 'none',
+                    transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+                  }} 
+                />
+              </div>
+            ))}
+          </div>
         </div>
         
-        {data.output && (
+        {data.lastDecision && (
           <div style={{ 
             marginTop: '4px', 
             padding: '8px', 
@@ -77,53 +123,18 @@ export function ConditionalAgentNode({ data, selected }: NodeProps) {
             fontSize: '11px', 
             color: '#1e293b' 
           }}>
-            <strong style={{ color: '#be185d', fontSize: '9px', textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>Last Decision</strong>
-            {data.output as string}
+            <strong style={{ color: '#be185d', fontSize: '9px', textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>Decision</strong>
+            {data.lastDecision as string}
           </div>
         )}
       </div>
 
+      {/* Single Target Handle (Left) */}
       <Handle 
         type="target" 
         position={Position.Left} 
-        style={{ width: '12px', height: '12px', background: '#ffffff', border: '3px solid #ec4899', left: '-6px' }} 
+        style={{ width: '12px', height: '12px', background: '#ffffff', border: '3px solid #ec4899', left: '-6px', top: '50px' }} 
       />
-
-      {options.map((opt, i) => (
-        <div key={i} style={{ position: 'relative', height: '0px' }}>
-          <Handle 
-            type="source" 
-            position={Position.Right} 
-            id={opt} 
-            style={{ 
-              width: '12px', 
-              height: '12px', 
-              background: '#ffffff', 
-              border: `3px solid ${data.output === opt ? '#be185d' : '#ec4899'}`, 
-              right: '-6px', 
-              top: `${((i + 1) / (options.length + 1)) * 100 * 3}px`, // Simple vertical distribution
-              transform: 'translateY(-50%)',
-              transition: 'border-color 0.2s'
-            }} 
-          />
-          <div style={{
-            position: 'absolute',
-            right: '12px',
-            top: `${((i + 1) / (options.length + 1)) * 100 * 3}px`,
-            transform: 'translateY(-50%)',
-            fontSize: '9px',
-            fontWeight: '700',
-            color: data.output === opt ? '#be185d' : '#94a3b8',
-            pointerEvents: 'none',
-            whiteSpace: 'nowrap'
-          }}>
-            {opt}
-          </div>
-        </div>
-      ))}
-      
-      {/* Spacer to give room for labels if many handles */}
-      <div style={{ height: `${options.length * 20}px`, minHeight: '10px' }}></div>
     </div>
   );
 }

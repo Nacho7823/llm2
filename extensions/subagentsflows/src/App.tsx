@@ -19,6 +19,8 @@ import { JoinNode } from './nodes/JoinNode'
 import { ConditionNode } from './nodes/ConditionNode'
 import { ConditionalAgentNode } from './nodes/ConditionalAgentNode'
 import { NodeSidebar } from './components/NodeSidebar'
+import { getInDegree, normalizeText } from './utils/flowUtils'
+import { FlowOrchestrator, type ExecutionStatus } from './utils/FlowOrchestrator'
 
 const EXTENSION_ID = 'subagentsflows';
 
@@ -80,7 +82,7 @@ export default function App() {
     if (!name) return;
     const finalName = name.endsWith('.json') ? name : `${name}.json`;
     
-    const initialNodes = [{ id: 'start-1', type: 'input', position: { x: 250, y: 50 }, data: { label: 'Start Flow' } }];
+    const initialNodes = [{ id: 'start-node', type: 'input', position: { x: 250, y: 50 }, data: { label: 'Start Flow' } }];
     try {
       await callApi('filesystem.write', { 
         path: finalName, 
@@ -182,8 +184,8 @@ export default function App() {
       data: { 
         label: labels[type] || type,
         ...(type === 'conditionalAgent' ? { 
-          options: 'Support, Technical, Billing',
-          instructions: 'Analyze the request and decide which department should handle it. Return ONLY the name of the department.'
+          options: 'Auto, Camion',
+          instructions: 'Analiza la solicitud. Si es un auto, describe su tamaño pequeño. Si es un camion, describe su gran tamaño y si tiene acoplado. \n\nFormato:\nDECISION: [opcion]\nMESSAGE: [descripcion]'
         } : {})
       }
     }
@@ -208,180 +210,52 @@ export default function App() {
     }
   }
 
-  const runFlow = useCallback(async () => {
-    if (isRunning) return;
+const runFlow = useCallback(async () => {
+    console.log("Starting flow execution...");
+    if (isRunning) {
+      console.log("Flow is already running, ignoring.");
+      return;
+    }
     setIsRunning(true);
 
-    try {
-      // 1. Reset status for all nodes
-      setNodes(nds => nds.map(n => ({ ...n, data: { ...n.data, status: 'idle', output: null } })));
+    // Reset all node statuses
+    setNodes(nds => nds.map(n => ({ 
+      ...n, 
+      data: { ...n.data, status: 'idle', output: null, lastDecision: null, rawResponse: null } 
+    })));
 
-      // 2. Identify start nodes (nodes with type 'input' OR agents with no incoming edges)
-      const targetIds = new Set(edges.map(e => e.target));
-      const rootNodes = nodes.filter(n => !targetIds.has(n.id));
-
-      if (rootNodes.length === 0 && nodes.length > 0) {
-        // Fallback for circular or disconnected graphs
-        rootNodes.push(nodes[0]);
-      }
-
-      // 3. Execution state
-      const executedIds = new Set<string>();
-      const nodeOutputs = new Map<string, string>();
-      
-      const executeNode = async (nodeId: string) => {
-        if (executedIds.has(nodeId)) return;
-        
-        const node = nodes.find(n => n.id === nodeId);
-        if (!node) return;
-
-        // Collect inputs from all incoming edges
-        const incomingEdges = edges.filter(e => e.target === nodeId);
-        const inputs = incomingEdges
-          .map(e => nodeOutputs.get(e.source))
-          .filter(val => val !== undefined && val !== null && val !== "")
-          .join("\n\n---\n\n");
-
-        if (node.type === 'agent') {
-          // Mark as running
-          setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, status: 'running' } } : n));
-
-          try {
-            const messages = [
-              { 
-                role: 'system', 
-                content: `Role: ${node.data.role}. Instructions: ${node.data.instructions}` 
-              },
-              { 
-                role: 'user', 
-                content: inputs || "Start processing." 
-              }
-            ];
-
-            const res = await callApi('llm.chat', { messages });
-            const output = res.result?.text || "No output generated.";
-            
-            nodeOutputs.set(nodeId, output);
-            executedIds.add(nodeId);
-
-            // Mark as completed
-            setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, status: 'completed', output } } : n));
-
-          } catch (error) {
-            setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, status: 'error' } } : n));
-            console.error(`Error executing node ${nodeId}:`, error);
-            return; // Stop branch on error
-          }
-        } else if (node.type === 'fork') {
-          setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, status: 'completed' } } : n));
-          nodeOutputs.set(nodeId, inputs || "");
-          executedIds.add(nodeId);
-
-          const nextEdges = edges.filter(e => e.source === nodeId);
-          for (const edge of nextEdges) {
-            await new Promise(r => setTimeout(r, 300));
-            await executeNode(edge.target);
-          }
-        } else if (node.type === 'join') {
-          const incomingEdges = edges.filter(e => e.target === nodeId);
-          const allInputs = incomingEdges
-            .map(e => nodeOutputs.get(e.source))
-            .filter(val => val !== undefined && val !== null)
-            .join("\n---\n");
-
-          setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, status: 'completed' } } : n));
-          nodeOutputs.set(nodeId, allInputs);
-          executedIds.add(nodeId);
-
-          const nextEdges = edges.filter(e => e.source === nodeId);
-          for (const edge of nextEdges) {
-            await new Promise(r => setTimeout(r, 300));
-            await executeNode(edge.target);
-          }
-        } else if (node.type === 'condition') {
-          const isTrue = /^(yes|true|1|si)$/i.test(inputs.trim());
-          const output = isTrue ? "TRUE" : "FALSE";
-
-          setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, status: 'completed', output } } : n));
-          nodeOutputs.set(nodeId, output);
-          executedIds.add(nodeId);
-
-          const nextEdges = edges.filter(e => e.source === nodeId);
-          const targetEdge = nextEdges.find(e => e.sourceHandle === (isTrue ? 'true' : 'false')) || nextEdges[0];
-          if (targetEdge) {
-            await new Promise(r => setTimeout(r, 300));
-            await executeNode(targetEdge.target);
-          }
-        } else if (node.type === 'conditionalAgent') {
-          // LLM-based routing
-          setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, status: 'running' } } : n));
-          
-          try {
-            const options = typeof node.data.options === 'string' 
-              ? node.data.options.split(',').map((s: string) => s.trim()) 
-              : [];
-            
-            const messages = [
-              { 
-                role: 'system', 
-                content: `
-                  Instructions: ${node.data.instructions}
-                  You MUST choose exactly one of these options: ${options.join(', ')}.
-                  Return ONLY the option name as plain text. No explanations.
-                ` 
-              },
-              { 
-                role: 'user', 
-                content: inputs || "Analyze and route this." 
-              }
-            ];
-
-            const res = await callApi('llm.chat', { messages });
-            let output = (res.result?.text || "").trim();
-            
-            // Basic validation to match one of the handles
-            const matchedOption = options.find((opt: string) => 
-              output.toLowerCase().includes(opt.toLowerCase())
-            ) || options[0];
-
-            nodeOutputs.set(nodeId, matchedOption);
-            executedIds.add(nodeId);
-
-            // Mark as completed
-            setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, status: 'completed', output: matchedOption } } : n));
-
-            const nextEdges = edges.filter(e => e.source === nodeId);
-            const targetEdge = nextEdges.find(e => e.sourceHandle === matchedOption) || nextEdges[0];
-            
-            if (targetEdge) {
-              await new Promise(r => setTimeout(r, 300));
-              await executeNode(targetEdge.target);
-            }
-
-          } catch (error) {
-            setNodes(nds => nds.map(n => n.id === nodeId ? { ...n, data: { ...n.data, status: 'error' } } : n));
-            console.error(`Error executing routing agent ${nodeId}:`, error);
-            return;
-          }
-        } else {
-          const output = node.data.label || "";
-          nodeOutputs.set(nodeId, output);
-          executedIds.add(nodeId);
-
-          const nextEdges = edges.filter(e => e.source === nodeId);
-          for (const edge of nextEdges) {
-            await new Promise(r => setTimeout(r, 300));
-            await executeNode(edge.target);
-          }
+    const orchestrator = new FlowOrchestrator(
+      nodes,
+      edges,
+      callApi,
+      {
+        onNodeStatusChange: (nodeId, status) => {
+          setNodes(nds => nds.map(n => 
+            n.id === nodeId ? { ...n, data: { ...n.data, status } } : n
+          ));
+        },
+        onNodeOutput: (nodeId, result) => {
+          setNodes(nds => nds.map(n => 
+            n.id === nodeId ? { 
+              ...n, 
+              data: { 
+                ...n.data, 
+                status: result.status,
+                output: result.output || null,
+                lastDecision: result.routingDecision || null,
+                rawResponse: result.rawResponse || null
+              } 
+            } : n
+          ));
+        },
+        onProgress: (message) => {
+          console.log(`[Flow] ${message}`);
         }
-
-      };
-
-      // Start execution from root nodes
-      for (const root of rootNodes) {
-        await executeNode(root.id);
       }
+    );
 
+    try {
+      await orchestrator.execute();
     } catch (e) {
       console.error("Flow execution error:", e);
     } finally {

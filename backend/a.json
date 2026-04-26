@@ -8,7 +8,10 @@
         "y": 133.6012938781892
       },
       "data": {
-        "label": "Start Flow"
+        "label": "Start Flow",
+        "status": "completed",
+        "output": "Start Flow",
+        "lastDecision": null
       },
       "measured": {
         "width": 150,
@@ -27,7 +30,9 @@
       "data": {
         "label": "buscador",
         "role": "General Assistant",
-        "instructions": "escribe sobre el problema de los llm"
+        "instructions": "escribe sobre el problema de los llm",
+        "status": "running",
+        "output": null
       },
       "measured": {
         "width": 300,
@@ -46,7 +51,9 @@
       "data": {
         "label": "New Agent",
         "role": "General Assistant",
-        "instructions": "genera un resumen"
+        "instructions": "genera un resumen",
+        "status": "idle",
+        "output": null
       },
       "measured": {
         "width": 300,
@@ -63,30 +70,13 @@
         "y": 106.61593183143603
       },
       "data": {
-        "label": "Fork"
+        "label": "Fork",
+        "status": "idle",
+        "output": null
       },
       "measured": {
-        "width": 300,
-        "height": 99
-      },
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "agent-1777231513865",
-      "type": "agent",
-      "position": {
-        "x": 743.678041164962,
-        "y": 464.181772845085
-      },
-      "data": {
-        "label": "New Agent",
-        "role": "General Assistant",
-        "instructions": ""
-      },
-      "measured": {
-        "width": 300,
-        "height": 132
+        "width": 100,
+        "height": 38
       },
       "selected": false,
       "dragging": false
@@ -99,11 +89,14 @@
         "y": 24.742387524774202
       },
       "data": {
-        "label": "Condition"
+        "label": "Condition",
+        "status": "completed",
+        "output": "FALSE",
+        "lastDecision": "false"
       },
       "measured": {
-        "width": 300,
-        "height": 99
+        "width": 100,
+        "height": 38
       },
       "selected": false,
       "dragging": false
@@ -116,11 +109,34 @@
         "y": 186.01274773450808
       },
       "data": {
-        "label": "Join"
+        "label": "Join",
+        "status": "idle",
+        "output": null
+      },
+      "measured": {
+        "width": 100,
+        "height": 38
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "conditionalAgent-1777232012331",
+      "type": "conditionalAgent",
+      "position": {
+        "x": 1280.941013662902,
+        "y": 130.83028980889466
+      },
+      "data": {
+        "label": "Router Agent",
+        "options": "False, True",
+        "instructions": "Analyze the request and decide which department should handle it. Return ONLY the name of the department.",
+        "status": "idle",
+        "output": null
       },
       "measured": {
         "width": 300,
-        "height": 99
+        "height": 200
       },
       "selected": false,
       "dragging": false
@@ -161,6 +177,12 @@
       "targetHandle": "b",
       "animated": true,
       "id": "xy-edge__agent-1777229998996-join-1777231520754b"
+    },
+    {
+      "source": "join-1777231520754",
+      "target": "conditionalAgent-1777232012331",
+      "animated": true,
+      "id": "xy-edge__join-1777231520754-conditionalAgent-1777232012331"
     }
   ]
 }
