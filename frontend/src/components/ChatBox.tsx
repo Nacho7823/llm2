@@ -1,0 +1,103 @@
+import { useState, useRef, useEffect, type FormEvent, type KeyboardEvent } from 'react';
+import type { Message } from '../../../shared/types';
+
+interface ChatBoxProps {
+  messages: Message[];
+  isLoading: boolean;
+  isStreaming: boolean;
+  onSendMessage: (content: string) => void;
+  disabled?: boolean;
+}
+
+export function ChatBox({ messages, isLoading, isStreaming, onSendMessage, disabled }: ChatBoxProps) {
+  const [input, setInput] = useState('');
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, isStreaming]);
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || isLoading || disabled) return;
+
+    onSendMessage(input.trim());
+    setInput('');
+    textareaRef.current?.focus();
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSubmit(e as unknown as FormEvent);
+    }
+  };
+
+  return (
+    <div class="flex flex-col h-full">
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        {messages.length === 0 && (
+          <div class="flex items-center justify-center h-full text-[var(--text)] opacity-50">
+            <p>Send a message to start the conversation</p>
+          </div>
+        )}
+        {messages.map((message) => (
+          <div
+            key={message.id}
+            class={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+          >
+            <div
+              className={`max-w-[75%] rounded-2xl px-4 py-3 shadow-sm ${
+                message.role === 'user'
+                  ? 'bg-[var(--accent)] text-white'
+                  : 'bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-h)]'
+              }`}
+            >
+              <div class="text-xs font-medium mb-1 opacity-70">
+                {message.role === 'user' ? 'You' : 'Assistant'}
+              </div>
+              <div class="whitespace-pre-wrap break-words">{message.content || '...'}</div>
+            </div>
+          </div>
+        ))}
+        {(isLoading || isStreaming) && (
+          <div class="flex justify-start">
+            <div class={`rounded-2xl px-4 py-3 ${isStreaming ? 'bg-[var(--border)]' : 'bg-transparent'}`}>
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce" style={{ animationDelay: '300ms' }} />
+              </div>
+            </div>
+          </div>
+        )}
+        <div ref={messagesEndRef} />
+      </div>
+
+      <form onSubmit={handleSubmit} className="p-4 bg-[var(--bg-secondary)] border-t border-[var(--border)]">
+        <div className="flex gap-3 items-end max-w-4xl mx-auto">
+          <textarea
+            ref={textareaRef}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Type a message..."
+            disabled={disabled || isLoading}
+            className="flex-1 resize-none rounded-xl border border-[var(--border)] p-3 bg-[var(--bg)] text-[var(--text-h)] focus:border-[var(--accent)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/10 transition-all"
+            rows={1}
+          />
+          <button
+            type="submit"
+            disabled={disabled || isLoading || !input.trim()}
+            className="p-3 bg-[var(--accent)] text-white rounded-xl hover:bg-[var(--accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm flex items-center justify-center shrink-0"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

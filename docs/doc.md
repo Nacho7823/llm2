@@ -1,3 +1,9 @@
+# Chat App
+
+Esta aplicacion es una app de chat
+
+soporta extensiones de terceros
+
 
 
 ## folder structure
