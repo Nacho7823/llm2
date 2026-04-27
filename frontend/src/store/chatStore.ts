@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import type { Message, Chat } from '../../../shared/types';
 
 interface ChatState {
@@ -22,7 +23,9 @@ interface ChatState {
   getActiveChat: () => Chat | null;
 }
 
-export const useChatStore = create<ChatState>((set, get) => ({
+export const useChatStore = create<ChatState>()(
+  persist(
+    (set, get) => ({
   chats: [],
   activeChatId: null,
   isLoading: false,
@@ -72,4 +75,14 @@ export const useChatStore = create<ChatState>((set, get) => ({
     const { chats, activeChatId } = get();
     return chats.find((c) => c.id === activeChatId) || null;
   }
-}));
+    }),
+    {
+      name: 'modlm-chat-storage',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (state) => ({
+        chats: state.chats,
+        activeChatId: state.activeChatId,
+      }),
+    }
+  )
+);

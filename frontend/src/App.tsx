@@ -1,11 +1,12 @@
 import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
 import { ChatPage, ExtensionsPage, SettingsPage, ExtensionUIPage } from './pages';
 import { SideBarHistory, ToastContainer } from './components';
-import { useChat } from './hooks';
+import { useChat, useConfig } from './hooks';
 
 function Layout({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const { chats, activeChatId, createNewChat, setActiveChat, deleteChat } = useChat();
+  useConfig(); // Load config from backend on startup
 
   const handleNewChat = async () => {
     await createNewChat();
