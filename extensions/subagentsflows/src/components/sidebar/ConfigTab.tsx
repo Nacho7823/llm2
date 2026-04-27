@@ -20,6 +20,24 @@ export const ConfigTab: React.FC<ConfigTabProps> = ({ nodeType, localData, handl
         />
       </SidebarField>
 
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px', backgroundColor: '#f8fafc', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+        <input
+          type="checkbox"
+          id="allowLoops"
+          name="allowLoops"
+          checked={!!localData.allowLoops}
+          onChange={(e) => {
+            handleInputChange({
+              target: { name: 'allowLoops', value: e.target.checked }
+            } as any);
+          }}
+          style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+        />
+        <label htmlFor="allowLoops" style={{ fontSize: '13px', fontWeight: '700', color: '#475569', cursor: 'pointer' }}>
+          Allow Re-execution (Loops)
+        </label>
+      </div>
+
       {nodeType === 'agent' && (
         <>
           <SidebarField label="Role">

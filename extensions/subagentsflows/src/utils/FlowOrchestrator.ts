@@ -31,7 +31,7 @@ export class FlowOrchestrator {
   private processedCount: Map<string, number>;
   private skippedNodes: Set<string>;
   private nodeOutputs: Map<string, string>;
-  private hasTriggered: Set<string>;
+  private executedCount: Map<string, number>;
 
   constructor(
     nodes: Node[],
@@ -47,7 +47,7 @@ export class FlowOrchestrator {
     this.processedCount = new Map();
     this.skippedNodes = new Set();
     this.nodeOutputs = new Map();
-    this.hasTriggered = new Set();
+    this.executedCount = new Map();
   }
 
   async execute(): Promise<void> {
@@ -60,6 +60,7 @@ export class FlowOrchestrator {
     this.nodes.forEach(n => {
       this.parentOutputs.set(n.id, new Map());
       this.processedCount.set(n.id, 0);
+      this.executedCount.set(n.id, 0);
     });
 
     // Find start nodes
@@ -119,6 +120,10 @@ export class FlowOrchestrator {
   private async executeNode(node: Node, inDegree: Map<string, number>, queue: string[]): Promise<void> {
     const nodeId = node.id;
     this.callbacks.onNodeStatusChange(nodeId, 'running');
+    
+    // Increment execution count and reset processedCount for potential loops
+    this.executedCount.set(nodeId, (this.executedCount.get(nodeId) || 0) + 1);
+    this.processedCount.set(nodeId, 0);
 
     const collectedInputs = Array.from(this.parentOutputs.get(nodeId)!.values())
       .filter(val => val !== undefined && val !== null && val !== "")
@@ -192,13 +197,24 @@ export class FlowOrchestrator {
       this.processedCount.set(childId, currentCount);
       
       const childNode = this.nodes.find(n => n.id === childId);
-      if (childNode && childNode.type === 'anyJoin') {
-        if (!this.hasTriggered.has(childId)) {
-          this.hasTriggered.add(childId);
+      if (!childNode) continue;
+
+      const hasExecuted = (this.executedCount.get(childId) || 0) > 0;
+      const allowLoops = !!childNode.data?.allowLoops;
+
+      if (hasExecuted && !allowLoops) {
+        this.callbacks.onProgress(`Skipping re-execution of node ${childId} (loops disabled)`);
+        continue;
+      }
+
+      if (childNode.type === 'anyJoin') {
+        if (!queue.includes(childId)) {
           queue.push(childId);
         }
       } else if (currentCount === (inDegree.get(childId) || 0)) {
-        queue.push(childId);
+        if (!queue.includes(childId)) {
+          queue.push(childId);
+        }
       }
     }
 
@@ -212,7 +228,14 @@ export class FlowOrchestrator {
       this.processedCount.set(skipId, currentCount);
 
       const skipNode = this.nodes.find(n => n.id === skipId);
-      if (skipNode && skipNode.type !== 'join' && skipNode.type !== 'anyJoin') {
+      if (!skipNode) continue;
+
+      const hasExecuted = (this.executedCount.get(skipId) || 0) > 0;
+      const allowLoops = !!skipNode.data?.allowLoops;
+
+      if (hasExecuted && !allowLoops) continue;
+
+      if (skipNode.type !== 'join' && skipNode.type !== 'anyJoin') {
         if (!this.skippedNodes.has(skipId)) {
           this.skippedNodes.add(skipId);
           this.callbacks.onNodeStatusChange(skipId, 'idle');
@@ -220,16 +243,17 @@ export class FlowOrchestrator {
           const furtherEdges = this.edges.filter(e => e.source === skipId);
           furtherEdges.forEach(e => skipQueue.push({ target: e.target, source: skipId }));
         }
-      } else if (skipNode && (skipNode.type === 'join' || skipNode.type === 'anyJoin')) {
+      } else if (skipNode.type === 'join' || skipNode.type === 'anyJoin') {
         if (skipNode.type === 'anyJoin') {
           if (currentCount === (inDegree.get(skipId) || 0)) {
-            if (!this.hasTriggered.has(skipId)) {
-              this.hasTriggered.add(skipId);
+            if (!queue.includes(skipId)) {
               queue.push(skipId);
             }
           }
         } else if (currentCount === (inDegree.get(skipId) || 0)) {
-          queue.push(skipId);
+          if (!queue.includes(skipId)) {
+            queue.push(skipId);
+          }
         }
       }
     }
