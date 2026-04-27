@@ -16,6 +16,7 @@ import '@xyflow/react/dist/style.css'
 import { AgentNode } from './nodes/AgentNode'
 import { ForkNode } from './nodes/ForkNode'
 import { JoinNode } from './nodes/JoinNode'
+import { AnyJoinNode } from './nodes/AnyJoinNode'
 import { ConditionNode } from './nodes/ConditionNode'
 import { ConditionalAgentNode } from './nodes/ConditionalAgentNode'
 import { NodeSidebar } from './components/NodeSidebar'
@@ -33,11 +34,14 @@ export default function App() {
   const [isRunning, setIsRunning] = useState(false)
   const [flows, setFlows] = useState<string[]>([])
   const [currentFlow, setCurrentFlow] = useState('flow.json')
+  const [isAddPopupOpen, setIsAddPopupOpen] = useState(false)
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
 
   const nodeTypes = useMemo(() => ({
     agent: AgentNode,
     fork: ForkNode,
     join: JoinNode,
+    anyJoin: AnyJoinNode,
     condition: ConditionNode,
     conditionalAgent: ConditionalAgentNode
   }), [])
@@ -174,6 +178,7 @@ export default function App() {
     const labels: Record<string, string> = { 
       fork: 'Fork', 
       join: 'Join', 
+      anyJoin: 'Any Join',
       condition: 'Condition',
       conditionalAgent: 'Router Agent'
     }
@@ -265,6 +270,7 @@ const runFlow = useCallback(async () => {
 
   const onNodeClick = (_: any, node: Node) => {
     setSelectedNodeId(node.id)
+    setIsSidebarOpen(true)
   }
 
   const updateNodeData = useCallback((id: string, newData: any) => {
@@ -288,9 +294,14 @@ const runFlow = useCallback(async () => {
     ];
 
     try {
-      const res = await callApi('llm.chat', { messages });
-      if (res.result && res.result.text) {
-        return res.result.text;
+      const response = await fetch('/api/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'default', messages })
+      });
+      const data = await response.json();
+      if (data.choices && data.choices[0] && data.choices[0].message) {
+        return data.choices[0].message.content;
       }
       return "No response from agent.";
     } catch (e) {
@@ -307,8 +318,9 @@ const runFlow = useCallback(async () => {
   if (!isReady) return <div style={{ padding: '20px', color: '#64748b' }}>Loading workflow...</div>;
 
   return (
-    <div style={{ width: '100vw', height: '100vh', background: '#f8fafc', position: 'relative', overflow: 'hidden' }}>
-      <ReactFlow
+    <div style={{ display: 'flex', width: '100vw', height: '100vh', background: '#f8fafc', overflow: 'hidden' }}>
+      <div style={{ flex: 1, position: 'relative' }}>
+        <ReactFlow
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
@@ -317,7 +329,7 @@ const runFlow = useCallback(async () => {
         onConnect={onConnect}
         onNodeClick={onNodeClick}
         onEdgeClick={onEdgeClick}
-        onPaneClick={() => { setSelectedNodeId(null); setSelectedEdgeId(null); }}
+        onPaneClick={() => { setSelectedNodeId(null); setSelectedEdgeId(null); setIsAddPopupOpen(false); }}
         fitView
         style={{ width: '100%', height: '100%' }}
       >
@@ -325,7 +337,7 @@ const runFlow = useCallback(async () => {
         <Controls />
         <MiniMap />
         
-        <Panel position="top-right" style={{ display: 'flex', gap: '10px', padding: '10px', backgroundColor: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(8px)', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', borderRadius: '16px', border: '1px solid #e2e8f0', zIndex: 10 }}>
+        <Panel position="bottom-center" style={{ display: 'flex', gap: '10px', padding: '10px', backgroundColor: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(8px)', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', borderRadius: '16px', border: '1px solid #e2e8f0', zIndex: 10, marginBottom: '20px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingRight: '8px', borderRight: '1px solid #e2e8f0', marginRight: '8px' }}>
             <select 
               value={currentFlow} 
@@ -345,7 +357,7 @@ const runFlow = useCallback(async () => {
             </select>
             <button onClick={createNewFlow} className="action-btn-small" title="New Flow">
               <svg style={{ width: '16px', height: '16px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 4v16m8-8H4" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </button>
             <button onClick={deleteFlow} className="action-btn-small delete" title="Delete Flow">
@@ -384,32 +396,55 @@ const runFlow = useCallback(async () => {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
             </svg>
           </button>
-          <button onClick={addAgent} className="action-btn add">
-            <svg style={{ width: '18px', height: '18px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
-            <span>Add Agent</span>
-          </button>
-          <button onClick={() => addNode('fork')} className="action-btn-small" title="Add Fork" style={{ borderColor: '#8b5cf6', color: '#8b5cf6' }}>
-            <svg style={{ width: '16px', height: '16px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-            </svg>
-          </button>
-          <button onClick={() => addNode('join')} className="action-btn-small" title="Add Join" style={{ borderColor: '#059669', color: '#059669' }}>
-            <svg style={{ width: '16px', height: '16px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-            </svg>
-          </button>
-          <button onClick={() => addNode('condition')} className="action-btn-small" title="Add Condition" style={{ borderColor: '#f59e0b', color: '#f59e0b' }}>
-            <svg style={{ width: '16px', height: '16px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4" />
-            </svg>
-          </button>
-          <button onClick={() => addNode('conditionalAgent')} className="action-btn-small" title="Add Router Agent" style={{ borderColor: '#ec4899', color: '#ec4899' }}>
-            <svg style={{ width: '16px', height: '16px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-            </svg>
-          </button>
+          <div style={{ position: 'relative' }}>
+            <button 
+              onClick={() => setIsAddPopupOpen(!isAddPopupOpen)} 
+              className={`action-btn add ${isAddPopupOpen ? 'active' : ''}`}
+            >
+              <svg style={{ width: '18px', height: '18px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+              <span>Add Node</span>
+            </button>
+
+            {isAddPopupOpen && (
+              <div style={{
+                position: 'absolute',
+                bottom: 'calc(100% + 8px)',
+                right: 0,
+                width: '160px',
+                backgroundColor: '#ffffff',
+                borderRadius: '12px',
+                boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+                border: '1px solid #e2e8f0',
+                padding: '8px',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '4px',
+                zIndex: 100
+              }}>
+                <button onClick={() => { addAgent(); setIsAddPopupOpen(false); }} className="popup-btn">
+                  Agent
+                </button>
+                <button onClick={() => { addNode('conditionalAgent'); setIsAddPopupOpen(false); }} className="popup-btn" style={{ color: '#ec4899' }}>
+                  Router Agent
+                </button>
+                <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '4px 0' }} />
+                <button onClick={() => { addNode('fork'); setIsAddPopupOpen(false); }} className="popup-btn" style={{ color: '#8b5cf6' }}>
+                  Fork
+                </button>
+                <button onClick={() => { addNode('join'); setIsAddPopupOpen(false); }} className="popup-btn" style={{ color: '#059669' }}>
+                  Join
+                </button>
+                <button onClick={() => { addNode('anyJoin'); setIsAddPopupOpen(false); }} className="popup-btn" style={{ color: '#0ea5e9' }}>
+                  Any Join
+                </button>
+                <button onClick={() => { addNode('condition'); setIsAddPopupOpen(false); }} className="popup-btn" style={{ color: '#f59e0b' }}>
+                  Condition
+                </button>
+              </div>
+            )}
+          </div>
           <button onClick={saveFlow} className="action-btn save">
             <svg style={{ width: '18px', height: '18px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
@@ -429,14 +464,25 @@ const runFlow = useCallback(async () => {
           </button>
         </Panel>
       </ReactFlow>
+      </div>
 
-      {selectedNode && (
+      {isSidebarOpen && (
         <NodeSidebar 
           node={selectedNode} 
           onUpdate={updateNodeData} 
-          onClose={() => setSelectedNodeId(null)} 
+          onClose={() => setIsSidebarOpen(false)} 
           onTestAgent={handleTestAgent}
         />
+      )}
+
+      {!isSidebarOpen && (
+        <div style={{ width: '48px', borderLeft: '1px solid #e2e8f0', backgroundColor: '#ffffff', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '16px', zIndex: 10 }}>
+           <button onClick={() => setIsSidebarOpen(true)} className="action-btn-small" title="Expand Sidebar">
+             <svg style={{ width: '16px', height: '16px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15 19l-7-7 7-7" />
+             </svg>
+           </button>
+        </div>
       )}
 
       <style>{`
@@ -507,6 +553,24 @@ const runFlow = useCallback(async () => {
         }
         .action-btn:active {
           transform: scale(0.95);
+        }
+        .popup-btn {
+          display: flex;
+          align-items: center;
+          width: 100%;
+          padding: 8px 12px;
+          border-radius: 6px;
+          border: none;
+          background-color: transparent;
+          color: #334155;
+          font-size: 13px;
+          font-weight: 700;
+          cursor: pointer;
+          text-align: left;
+          transition: background-color 0.15s;
+        }
+        .popup-btn:hover {
+          background-color: #f1f5f9;
         }
       `}</style>
     </div>

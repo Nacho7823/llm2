@@ -4,14 +4,15 @@
       "id": "start-1",
       "type": "input",
       "position": {
-        "x": 43.25625973366715,
-        "y": 133.6012938781892
+        "x": -93.59261086934951,
+        "y": 30.964640925926695
       },
       "data": {
         "label": "Start Flow",
         "status": "completed",
         "output": "Start Flow",
-        "lastDecision": null
+        "lastDecision": null,
+        "rawResponse": null
       },
       "measured": {
         "width": 150,
@@ -30,13 +31,15 @@
       "data": {
         "label": "buscador",
         "role": "General Assistant",
-        "instructions": "escribe sobre el problema de los llm",
-        "status": "running",
-        "output": null
+        "instructions": "revisa los archivos y busca errores y mejoras para hacer. tu mensaje se pasara a un equipo de desarrolladores que se encargara de arreglarlos",
+        "status": "completed",
+        "output": "He revisado los archivos en D:\\tmp (mcp_chatbot_tui.py, mcp_chatbot_tui_dynamic.py, mcp_chatbot_tui_fixed.py y CHANGES.md). Abajo dejo un informe técnico orientado al equipo de desarrollo: errores críticos detectados, riesgos de seguridad y estabilidad, y mejoras sugeridas (con acciones concretas y snippets propuestos). Prioricé lo que rompe funcionalidad o puede causar fugas/CRASH, luego problemas de seguridad y finalmente mejoras de calidad/UX.\n\nResumen rápido (prioridad alta → baja)\n- Crítico: uso incorrecto del contexto stdio_client que cierra la conexión inmediatamente (session inválida almacenada).\n- Crítico: instalación de dependencias con subprocess usando \"uv pip install mcp\" (probablemente un typo) y comportamiento de instalación en tiempo de import.\n- Alta: bloqueo del event loop por uso de Console.input en código async.\n- Alta: gestión incompleta del ciclo de vida de las sesiones (close/cleanup/espera).\n- Media: regex de sanitización probablemente mal formado; mejor enfoque de whitelist.\n- Media: ChatHistory.add_message es async aunque no necesita serlo; inconsistencias async/sync.\n- Baja: partes marcadas como \"pass\" (persistencia) en CHANGES.md/not implemented.\n- Baja: falta de tests, requirements.txt y CI.\n\n1) Problema crítico: stdio_client y duración del contexto\nObservación\n- En la versión original (y en varias variantes) se usa:\n  async with stdio_client(server_params) as (read, write):\n      session = ClientSession(read, write)\n      await session.initialize()\n      self.servers[name] = session\n- Al salir del async with, los pipes/streams subyacentes se cierran; la session almacenada queda inválida → fallos o comportamiento indefinido más tarde.\n\nImpacto\n- Conexiones aparentemente “conectadas” pero que fallarán al usar herramientas o recursos. Fuga de recursos si no se gestiona el ciclo de vida adecuadamente.\n\nRecomendación\n- Mantener vivo el contexto stdio_client durante la vida de la sesión. No usar un async with local que termine inmediatamente. Dos patrones posibles:\n  a) Ejecutar el contexto stdio_client dentro de una tarea de larga duración (background task) que sólo termine al desconectar el servidor.\n  b) Implementar un ServerConnection que mantenga el context manager abierto hasta disconnect.\n\nEjemplo (patrón recomendado: background task + evento de parada)\n- Pseudocódigo (adaptar API de mcp si cambia):\n  async def _run_server(name, command, args, stop_event):\n      try:\n          async with stdio_client(StdioServerParameters(command=command, args=args)) as (read, write):\n              session = ClientSession(read, write)\n              await session.initialize()\n              self.servers[name] = session\n              self.active_servers.append(name)\n              # esperar a que se solicite desconexión\n              await stop_event.wait()\n              # aquí realizar cierre controlado si la API lo requiere\n              await session.close()\n      except Exception as e:\n          logger.error(...)\n  # al conectar:\n  stop_event = asyncio.Event()\n  task = asyncio.create_task(_run_server(..., stop_event))\n  self._server_tasks[name] = (task, stop_event)\n\n- Al desconectar:\n  stop_event.set()\n  await task  # esperar que termine\n\nAcción para el equipo\n- Reimplementar connect/add_server para lanzar una tarea que mantenga el contexto abierto.\n- Almacenar y manejar tareas/ eventos para cada servidor (para poder desconectar limpiamente).\n\n2) Problema crítico: intento de instalar dependencias en tiempo de import con comando inválido\nObservación\n- En varios archivos hay:\n    print(\"Instalando dependencias MCP...\")\n    print(\"uv pip install mcp\")\n    import subprocess\n    subprocess.run([\"uv\", \"pip\", \"install\", \"mcp\"])\n- \"uv\" no es un comando válido aquí (parece un typo). Además instalar paquetes en tiempo de import es mala práctica (ambiente inconsistente, permisos, seguridad).\n\nImpacto\n- Fallo inmediato al intentar importar en entornos donde \"uv\" no existe. Intentos de instalación inesperados en servidores de producción.\n\nRecomendación\n- Eliminar instalación automática de paquetes en tiempo de import.\n- Proveer requirements.txt y documentar instalación en README/CHANGES.\n- Si realmente quieren auto-instalar, usar sys.executable y \"-m pip\", y manejar errores y UAC:\n    subprocess.run([sys.executable, \"-m\", \"pip\", \"install\", \"mcp\"], check=True)\n\nAcción para el equipo\n- Quitar el bloque de instalación automática o reemplazar por un mensaje instructivo:\n    logger.error(\"Dependencia 'mcp' no encontrada. Instalar con: pip install mcp\")\n  o bien, si mantienen auto-install, usar sys.executable + check + warnings.\n\n3) Bloqueo del event loop por uso de Console.input (entrada bloqueante)\nObservación\n- Código usa console.input(...) o input() directamente dentro de un programa async → bloquea el loop.\n\nImpacto\n- Mientras se espera entrada del usuario, tareas async (conexiones, heartbeats, timeouts) no se ejecutan.\n\nRecomendación\n- Usar una alternativa async:\n  - aioconsole (aioconsole.ainput)\n  - o ejecutar input en thread: user_input = await asyncio.to_thread(console.input, \"Tú: \")\n  - o integrar prompt_toolkit (mejor UX, async-friendly)\n\nSnippet sugerido:\n  from aioconsole import ainput\n  user_input = (await ainput(\"Tú: \")).strip()\n\no si prefieren to_thread:\n  user_input = await asyncio.to_thread(console.input, \"Tú: \")\n\nAcción para el equipo\n- Reemplazar Console.input por una solución async y testear en bucle de UI.\n\n4) Gestión del ciclo de vida y cierre de sesiones\nObservación\n- Algunas funciones llaman await self.servers[name].close() pero no está claro si close es coroutine; uso inconsistente.\n- Falta de cancelación/espera de tareas background asociadas a cada servidor en disconnect_all.\n\nImpacto\n- Posibles leaks de tareas y sockets; finales incompletos en shutdown (procesos zombis).\n\nRecomendación\n- Auditar API de ClientSession: usar await session.close() si close es coroutine; si no, ofrecer wrapper.\n- Mantener task/event por servidor (ver punto 1) y en disconnect_all:\n    - signal stop_event\n    - await task\n    - await session.close() (si aplica)\n\nAcción para el equipo\n- Implementar estructura self._server_tasks: {name: (task, stop_event)} y garantizar limpieza en shutdown.\n\n5) Regex de sanitización problemático / seguridad\nObservación\n- sanitize_input usa:\n    dangerous_chars = r'[<>{}[\\\\]\\\\\\\\;\\\\'\\\"`$`]'\n  Esa cadena es confusa y potencialmente inválida / difícil de mantener.\n\nImpacto\n- Posible excepción de regex, o sanitización incompleta. Además enfoque blacklist (elimina caracteres) es menos seguro que whitelist.\n\nRecomendación\n- Usar una expresión probada, por ejemplo (escapando correctamente):\n    re.sub(r\"[<>{}\\[\\]\\\\;'\\\\\"`$]\", \"\", text)\n  Pero mejor: permitir solo caracteres seguros (whitelist), por ejemplo:\n    re.sub(r\"[^0-9A-Za-zÁÉÍÓÚáéíóúüñÑ¿?¡!.,:;()\\\\-_/\\\\s]\", \"\", text)\n- Además normalizar input con .strip() y limitar longitud.\n\nAcción para el equipo\n- Reescribir sanitize_input usando whitelist y testear con inputs extremos.\n\n6) Uso inconsistente/innecesario de async en ChatHistory.add_message\nObservación\n- add_message es async pero no awaita nada. Esto complica llamadas desde código sin necesidad.\n\nImpacto\n- Menos claridad; llamadas que no necesitan await deben ser sincrónicas.\n\nRecomendación\n- Cambiar add_message a función sincrónica, o si debe ser async (p. ej. persistencia a disco en background) implementarlo con llamadas a asyncio.to_thread o tasks.\n\nEjemplo:\n  def add_message(...):\n      self.messages.append(...)\n      if len(self.messages) > self.max_size: ...\n\n7) Timeout y timeouts en llamadas MCP\nObservación\n- En versiones “fixed/dynamic” ya se añadieron asyncio.wait_for(...) en list_tools, call_tool parcialmente. Debe ser consistente en todas las operaciones que pueden bloquear (list_resources, call_tool, initialize, etc.).\n\nRecomendación\n- Añadir DEFAULT_TIMEOUT y usar asyncio.wait_for en todas las operaciones remotas, con manejo de asyncio.TimeoutError y retries configurables.\n\nAcción para el equipo\n- Asegurar timeouts en: session.initialize(), session.list_tools(), session.call_tool(), session.list_resources(), y calls que puedan bloquear.\n\n8) Manejo de resultados de call_tool y estructura del resultado\nObservación\n- Se usa result.content or [] y luego se devuelve \"result\": result.content or [] — asume estructura específica. No hay validación.\n\nImpacto\n- Si el result tiene otra estructura, puede romperse al serializar/mostrar.\n\nRecomendación\n- Normalizar outputs: validar contenido, mapear a dict con keys esperadas y truncar/escapar strings largos. Loggear outputs no esperados.\n\n9) Persistencia de historial (CHANGES.md menciona, no implementado)\nObservación\n- CHANGES.md sugiere save_to_file/load_from_file pero los métodos son \"pass\" o no implementados.\n\nRecomendación\n- Implementar persistencia en JSON newline-safe, con Path seguro; escribir en background (asyncio.to_thread) y manejar I/O errors.\n\nSnippet:\n  def save_to_file(self, path: Path):\n      data = [dataclasses.asdict(m) for m in self.messages]\n      path.write_text(json.dumps(data, default=str, ensure_ascii=False))\n\n10) UI / Rich Live usage y render_layout\nObservación\n- Por la lectura truncada es difícil asegurar que no haya errores, pero noté:\n  - self.layout.update(header=..., chat=..., input=...) — confirmar que Layout.update se usa como pretende la versión de rich instalada.\n  - render_input devuelve Panel con Text(\"_\", style=\"input\") — estilo \"input\" podría no existir.\n  - Uso de Live no visto completo; asegurarse que Live se maneje en contexto y que no haya bloqueos.\n\nRecomendación\n- Revisar la interacción de Live con la entrada async (ver punto 3); preferir separar render loop (Live) de la recolección de input (async).\n\n11) Logging y manejo de excepciones\nObservación\n- Se agregó logger y RichHandler en versiones fixed/dynamic. Buen avance. Asegurarse de:\n  - No mezclar prints y logger (usar logger.info/warn/error).\n  - En excepciones, usar logger.exception o logger.error(..., exc_info=True).\n\nAcción para el equipo\n- Revisar todos los except y reemplazar prints por logging con niveles adecuados.\n\n12) Subprocesos / permisos / entorno\nObservación\n- No hay requirements.txt ni instrucciones claras. CHANGES.md sugiere pip install pero mejor usar requirements/dev-setup.\n\nAcción para el equipo\n- Añadir requirements.txt (ej. rich, mcp, aioconsole), README con comandos de instalación y Ejemplos de ejecución.\n- Añadir pruebas básicas (unit tests) y pre-commit/flake8/mypy en CI.\n\n13) Cosas menores / buenas prácticas\n- Añadir type hints completos, docstrings y comentarios.\n- Añadir manejo de señales (SIGTERM) para shutdown ordenado.\n- Versionar el protocolo de mensajes (ChatMessage -> serialización).\n- Validar longitud y sanitización tanto de input como de outputs antes de mostrarlos en UI.\n- Detectar y reintentar conexiones fallidas con backoff exponencial (opcional).\n- Considerar integración con prompt_toolkit para mejor UX (historial, autocompletado de comandos).\n\nResumen de acciones recomendadas (ordenadas)\n1. Corregir la gestión del contexto stdio_client: implementar tareas long-running por servidor y eventos de parada.\n2. Eliminar instalación automática en time-of-import; documentar dependencias o usar sys.executable -m pip si insisten.\n3. Reemplazar Console.input por aioconsole.ainput o asyncio.to_thread para no bloquear el event loop.\n4. Implementar stop_event/task por servidor y asegurar await session.close() correcto al desconectar.\n5. Reescribir sanitize_input con whitelist y tests.\n6. Normalizar uso de timeouts (DEFAULT_TIMEOUT) en todas las llamadas remotas.\n7. Implementar persistencia de ChatHistory (save/load) y tests.\n8. Añadir requirements.txt, README y tests básicos.\n9. Mejorar logging (reemplazar prints por logger) y limpiar prints de instalación.\n10. Añadir manejo señales y shutdown ordenado en main.\n\nSnippets útiles (para integrar)\n\n- Reemplazo unsafe install:\n  import sys, subprocess\n  try:\n      import mcp\n  except ImportError:\n      logger.error(\"Dependencia 'mcp' no encontrada. Instalar con: %s -m pip install mcp\", sys.executable)\n      raise\n\n- Async input (aioconsole):\n  from aioconsole import ainput\n  user_input = (await ainput(\"Tú: \")).strip()\n\n- Regex sanitización (whitelist ejemplo):\n  def sanitize_input(text: str) -> str:\n      # Permitir caracteres alfanuméricos, puntuación básica y espacios\n      return re.sub(r\"[^0-9A-Za-zÁÉÍÓÚáéíóúüñÑ¿?¡!.,:;()\\\\-_/\\\\s]\", \"\", text).strip()\n\n- Patrón run_server (esqueleto):\n  async def _run_server(name, command, args, stop_event: asyncio.Event):\n      try:\n          async with stdio_client(StdioServerParameters(command=command, args=args)) as (read, write):\n              session = ClientSession(read, write)\n              await asyncio.wait_for(session.initialize(), timeout=DEFAULT_TIMEOUT)\n              self.servers[name] = session\n              self.active_servers.append(name)\n              logger.info(\"Servidor %s conectado\", name)\n              await stop_event.wait()\n              # desconectar limpio\n              try:\n                  await session.close()\n              except Exception:\n                  logger.exception(\"Error cerrando session %s\", name)\n      except Exception:\n          logger.exception(\"Error en _run_server %s\", name)\n\n- Disconnect:\n  async def disconnect_server(self, name):\n      if name not in self._server_tasks:\n          return False\n      task, stop_event = self._server_tasks.pop(name)\n      stop_event.set()\n      await task\n      # Ya se espera que task cierre session y limpie\n\nConclusión\nEl código tiene muy buena base: uso de dataclasses, separación en manager/chat/history y mejoras ya introducidas (timeouts, logging). Sin embargo hay dos problemas críticos que deben arreglarse antes de usarlo en producción: 1) mantener vivos los contextos stdio_client (la sesión se almacena pero el context manager termina inmediatamente), y 2) no bloquear el event loop con entradas sincrónicas. También corregir el comportamiento de instalación de dependencias y revisar la sanitización de inputs. Si quieren, puedo:\n- Proponer un parche (diff) que reemplace la parte de connect_server por la implementación basada en tasks/events.\n- Proveer implementaciones completas para sanitize_input, persistencia de ChatHistory y ejemplos de tests unitarios.\n\n ¿Qué prefieren que haga a continuación? (p. ej. generar parches automáticos para los puntos 1–3, o un PR con cambios y tests)",
+        "lastDecision": null,
+        "rawResponse": null
       },
       "measured": {
         "width": 300,
-        "height": 153
+        "height": 285
       },
       "selected": false,
       "dragging": false
@@ -45,15 +48,17 @@
       "id": "agent-1777229998996",
       "type": "agent",
       "position": {
-        "x": 699.2722443762337,
-        "y": 242.6584637648594
+        "x": 891.9712613755182,
+        "y": -45.62007970965868
       },
       "data": {
-        "label": "New Agent",
-        "role": "General Assistant",
-        "instructions": "genera un resumen",
-        "status": "idle",
-        "output": null
+        "label": "Coder",
+        "role": "Coder",
+        "instructions": "Eres un ingeniero de software experto y debes arreglar los errores y hacer mejoras. no preguntes porque no hay nadie para responder, solo procede con los cambios",
+        "status": "running",
+        "output": null,
+        "lastDecision": null,
+        "rawResponse": null
       },
       "measured": {
         "width": 300,
@@ -71,28 +76,10 @@
       },
       "data": {
         "label": "Fork",
-        "status": "idle",
-        "output": null
-      },
-      "measured": {
-        "width": 100,
-        "height": 38
-      },
-      "selected": false,
-      "dragging": false
-    },
-    {
-      "id": "condition-1777231518741",
-      "type": "condition",
-      "position": {
-        "x": 1213.4713703750342,
-        "y": 24.742387524774202
-      },
-      "data": {
-        "label": "Condition",
         "status": "completed",
-        "output": "FALSE",
-        "lastDecision": "false"
+        "output": "He revisado los archivos en D:\\tmp (mcp_chatbot_tui.py, mcp_chatbot_tui_dynamic.py, mcp_chatbot_tui_fixed.py y CHANGES.md). Abajo dejo un informe técnico orientado al equipo de desarrollo: errores críticos detectados, riesgos de seguridad y estabilidad, y mejoras sugeridas (con acciones concretas y snippets propuestos). Prioricé lo que rompe funcionalidad o puede causar fugas/CRASH, luego problemas de seguridad y finalmente mejoras de calidad/UX.\n\nResumen rápido (prioridad alta → baja)\n- Crítico: uso incorrecto del contexto stdio_client que cierra la conexión inmediatamente (session inválida almacenada).\n- Crítico: instalación de dependencias con subprocess usando \"uv pip install mcp\" (probablemente un typo) y comportamiento de instalación en tiempo de import.\n- Alta: bloqueo del event loop por uso de Console.input en código async.\n- Alta: gestión incompleta del ciclo de vida de las sesiones (close/cleanup/espera).\n- Media: regex de sanitización probablemente mal formado; mejor enfoque de whitelist.\n- Media: ChatHistory.add_message es async aunque no necesita serlo; inconsistencias async/sync.\n- Baja: partes marcadas como \"pass\" (persistencia) en CHANGES.md/not implemented.\n- Baja: falta de tests, requirements.txt y CI.\n\n1) Problema crítico: stdio_client y duración del contexto\nObservación\n- En la versión original (y en varias variantes) se usa:\n  async with stdio_client(server_params) as (read, write):\n      session = ClientSession(read, write)\n      await session.initialize()\n      self.servers[name] = session\n- Al salir del async with, los pipes/streams subyacentes se cierran; la session almacenada queda inválida → fallos o comportamiento indefinido más tarde.\n\nImpacto\n- Conexiones aparentemente “conectadas” pero que fallarán al usar herramientas o recursos. Fuga de recursos si no se gestiona el ciclo de vida adecuadamente.\n\nRecomendación\n- Mantener vivo el contexto stdio_client durante la vida de la sesión. No usar un async with local que termine inmediatamente. Dos patrones posibles:\n  a) Ejecutar el contexto stdio_client dentro de una tarea de larga duración (background task) que sólo termine al desconectar el servidor.\n  b) Implementar un ServerConnection que mantenga el context manager abierto hasta disconnect.\n\nEjemplo (patrón recomendado: background task + evento de parada)\n- Pseudocódigo (adaptar API de mcp si cambia):\n  async def _run_server(name, command, args, stop_event):\n      try:\n          async with stdio_client(StdioServerParameters(command=command, args=args)) as (read, write):\n              session = ClientSession(read, write)\n              await session.initialize()\n              self.servers[name] = session\n              self.active_servers.append(name)\n              # esperar a que se solicite desconexión\n              await stop_event.wait()\n              # aquí realizar cierre controlado si la API lo requiere\n              await session.close()\n      except Exception as e:\n          logger.error(...)\n  # al conectar:\n  stop_event = asyncio.Event()\n  task = asyncio.create_task(_run_server(..., stop_event))\n  self._server_tasks[name] = (task, stop_event)\n\n- Al desconectar:\n  stop_event.set()\n  await task  # esperar que termine\n\nAcción para el equipo\n- Reimplementar connect/add_server para lanzar una tarea que mantenga el contexto abierto.\n- Almacenar y manejar tareas/ eventos para cada servidor (para poder desconectar limpiamente).\n\n2) Problema crítico: intento de instalar dependencias en tiempo de import con comando inválido\nObservación\n- En varios archivos hay:\n    print(\"Instalando dependencias MCP...\")\n    print(\"uv pip install mcp\")\n    import subprocess\n    subprocess.run([\"uv\", \"pip\", \"install\", \"mcp\"])\n- \"uv\" no es un comando válido aquí (parece un typo). Además instalar paquetes en tiempo de import es mala práctica (ambiente inconsistente, permisos, seguridad).\n\nImpacto\n- Fallo inmediato al intentar importar en entornos donde \"uv\" no existe. Intentos de instalación inesperados en servidores de producción.\n\nRecomendación\n- Eliminar instalación automática de paquetes en tiempo de import.\n- Proveer requirements.txt y documentar instalación en README/CHANGES.\n- Si realmente quieren auto-instalar, usar sys.executable y \"-m pip\", y manejar errores y UAC:\n    subprocess.run([sys.executable, \"-m\", \"pip\", \"install\", \"mcp\"], check=True)\n\nAcción para el equipo\n- Quitar el bloque de instalación automática o reemplazar por un mensaje instructivo:\n    logger.error(\"Dependencia 'mcp' no encontrada. Instalar con: pip install mcp\")\n  o bien, si mantienen auto-install, usar sys.executable + check + warnings.\n\n3) Bloqueo del event loop por uso de Console.input (entrada bloqueante)\nObservación\n- Código usa console.input(...) o input() directamente dentro de un programa async → bloquea el loop.\n\nImpacto\n- Mientras se espera entrada del usuario, tareas async (conexiones, heartbeats, timeouts) no se ejecutan.\n\nRecomendación\n- Usar una alternativa async:\n  - aioconsole (aioconsole.ainput)\n  - o ejecutar input en thread: user_input = await asyncio.to_thread(console.input, \"Tú: \")\n  - o integrar prompt_toolkit (mejor UX, async-friendly)\n\nSnippet sugerido:\n  from aioconsole import ainput\n  user_input = (await ainput(\"Tú: \")).strip()\n\no si prefieren to_thread:\n  user_input = await asyncio.to_thread(console.input, \"Tú: \")\n\nAcción para el equipo\n- Reemplazar Console.input por una solución async y testear en bucle de UI.\n\n4) Gestión del ciclo de vida y cierre de sesiones\nObservación\n- Algunas funciones llaman await self.servers[name].close() pero no está claro si close es coroutine; uso inconsistente.\n- Falta de cancelación/espera de tareas background asociadas a cada servidor en disconnect_all.\n\nImpacto\n- Posibles leaks de tareas y sockets; finales incompletos en shutdown (procesos zombis).\n\nRecomendación\n- Auditar API de ClientSession: usar await session.close() si close es coroutine; si no, ofrecer wrapper.\n- Mantener task/event por servidor (ver punto 1) y en disconnect_all:\n    - signal stop_event\n    - await task\n    - await session.close() (si aplica)\n\nAcción para el equipo\n- Implementar estructura self._server_tasks: {name: (task, stop_event)} y garantizar limpieza en shutdown.\n\n5) Regex de sanitización problemático / seguridad\nObservación\n- sanitize_input usa:\n    dangerous_chars = r'[<>{}[\\\\]\\\\\\\\;\\\\'\\\"`$`]'\n  Esa cadena es confusa y potencialmente inválida / difícil de mantener.\n\nImpacto\n- Posible excepción de regex, o sanitización incompleta. Además enfoque blacklist (elimina caracteres) es menos seguro que whitelist.\n\nRecomendación\n- Usar una expresión probada, por ejemplo (escapando correctamente):\n    re.sub(r\"[<>{}\\[\\]\\\\;'\\\\\"`$]\", \"\", text)\n  Pero mejor: permitir solo caracteres seguros (whitelist), por ejemplo:\n    re.sub(r\"[^0-9A-Za-zÁÉÍÓÚáéíóúüñÑ¿?¡!.,:;()\\\\-_/\\\\s]\", \"\", text)\n- Además normalizar input con .strip() y limitar longitud.\n\nAcción para el equipo\n- Reescribir sanitize_input usando whitelist y testear con inputs extremos.\n\n6) Uso inconsistente/innecesario de async en ChatHistory.add_message\nObservación\n- add_message es async pero no awaita nada. Esto complica llamadas desde código sin necesidad.\n\nImpacto\n- Menos claridad; llamadas que no necesitan await deben ser sincrónicas.\n\nRecomendación\n- Cambiar add_message a función sincrónica, o si debe ser async (p. ej. persistencia a disco en background) implementarlo con llamadas a asyncio.to_thread o tasks.\n\nEjemplo:\n  def add_message(...):\n      self.messages.append(...)\n      if len(self.messages) > self.max_size: ...\n\n7) Timeout y timeouts en llamadas MCP\nObservación\n- En versiones “fixed/dynamic” ya se añadieron asyncio.wait_for(...) en list_tools, call_tool parcialmente. Debe ser consistente en todas las operaciones que pueden bloquear (list_resources, call_tool, initialize, etc.).\n\nRecomendación\n- Añadir DEFAULT_TIMEOUT y usar asyncio.wait_for en todas las operaciones remotas, con manejo de asyncio.TimeoutError y retries configurables.\n\nAcción para el equipo\n- Asegurar timeouts en: session.initialize(), session.list_tools(), session.call_tool(), session.list_resources(), y calls que puedan bloquear.\n\n8) Manejo de resultados de call_tool y estructura del resultado\nObservación\n- Se usa result.content or [] y luego se devuelve \"result\": result.content or [] — asume estructura específica. No hay validación.\n\nImpacto\n- Si el result tiene otra estructura, puede romperse al serializar/mostrar.\n\nRecomendación\n- Normalizar outputs: validar contenido, mapear a dict con keys esperadas y truncar/escapar strings largos. Loggear outputs no esperados.\n\n9) Persistencia de historial (CHANGES.md menciona, no implementado)\nObservación\n- CHANGES.md sugiere save_to_file/load_from_file pero los métodos son \"pass\" o no implementados.\n\nRecomendación\n- Implementar persistencia en JSON newline-safe, con Path seguro; escribir en background (asyncio.to_thread) y manejar I/O errors.\n\nSnippet:\n  def save_to_file(self, path: Path):\n      data = [dataclasses.asdict(m) for m in self.messages]\n      path.write_text(json.dumps(data, default=str, ensure_ascii=False))\n\n10) UI / Rich Live usage y render_layout\nObservación\n- Por la lectura truncada es difícil asegurar que no haya errores, pero noté:\n  - self.layout.update(header=..., chat=..., input=...) — confirmar que Layout.update se usa como pretende la versión de rich instalada.\n  - render_input devuelve Panel con Text(\"_\", style=\"input\") — estilo \"input\" podría no existir.\n  - Uso de Live no visto completo; asegurarse que Live se maneje en contexto y que no haya bloqueos.\n\nRecomendación\n- Revisar la interacción de Live con la entrada async (ver punto 3); preferir separar render loop (Live) de la recolección de input (async).\n\n11) Logging y manejo de excepciones\nObservación\n- Se agregó logger y RichHandler en versiones fixed/dynamic. Buen avance. Asegurarse de:\n  - No mezclar prints y logger (usar logger.info/warn/error).\n  - En excepciones, usar logger.exception o logger.error(..., exc_info=True).\n\nAcción para el equipo\n- Revisar todos los except y reemplazar prints por logging con niveles adecuados.\n\n12) Subprocesos / permisos / entorno\nObservación\n- No hay requirements.txt ni instrucciones claras. CHANGES.md sugiere pip install pero mejor usar requirements/dev-setup.\n\nAcción para el equipo\n- Añadir requirements.txt (ej. rich, mcp, aioconsole), README con comandos de instalación y Ejemplos de ejecución.\n- Añadir pruebas básicas (unit tests) y pre-commit/flake8/mypy en CI.\n\n13) Cosas menores / buenas prácticas\n- Añadir type hints completos, docstrings y comentarios.\n- Añadir manejo de señales (SIGTERM) para shutdown ordenado.\n- Versionar el protocolo de mensajes (ChatMessage -> serialización).\n- Validar longitud y sanitización tanto de input como de outputs antes de mostrarlos en UI.\n- Detectar y reintentar conexiones fallidas con backoff exponencial (opcional).\n- Considerar integración con prompt_toolkit para mejor UX (historial, autocompletado de comandos).\n\nResumen de acciones recomendadas (ordenadas)\n1. Corregir la gestión del contexto stdio_client: implementar tareas long-running por servidor y eventos de parada.\n2. Eliminar instalación automática en time-of-import; documentar dependencias o usar sys.executable -m pip si insisten.\n3. Reemplazar Console.input por aioconsole.ainput o asyncio.to_thread para no bloquear el event loop.\n4. Implementar stop_event/task por servidor y asegurar await session.close() correcto al desconectar.\n5. Reescribir sanitize_input con whitelist y tests.\n6. Normalizar uso de timeouts (DEFAULT_TIMEOUT) en todas las llamadas remotas.\n7. Implementar persistencia de ChatHistory (save/load) y tests.\n8. Añadir requirements.txt, README y tests básicos.\n9. Mejorar logging (reemplazar prints por logger) y limpiar prints de instalación.\n10. Añadir manejo señales y shutdown ordenado en main.\n\nSnippets útiles (para integrar)\n\n- Reemplazo unsafe install:\n  import sys, subprocess\n  try:\n      import mcp\n  except ImportError:\n      logger.error(\"Dependencia 'mcp' no encontrada. Instalar con: %s -m pip install mcp\", sys.executable)\n      raise\n\n- Async input (aioconsole):\n  from aioconsole import ainput\n  user_input = (await ainput(\"Tú: \")).strip()\n\n- Regex sanitización (whitelist ejemplo):\n  def sanitize_input(text: str) -> str:\n      # Permitir caracteres alfanuméricos, puntuación básica y espacios\n      return re.sub(r\"[^0-9A-Za-zÁÉÍÓÚáéíóúüñÑ¿?¡!.,:;()\\\\-_/\\\\s]\", \"\", text).strip()\n\n- Patrón run_server (esqueleto):\n  async def _run_server(name, command, args, stop_event: asyncio.Event):\n      try:\n          async with stdio_client(StdioServerParameters(command=command, args=args)) as (read, write):\n              session = ClientSession(read, write)\n              await asyncio.wait_for(session.initialize(), timeout=DEFAULT_TIMEOUT)\n              self.servers[name] = session\n              self.active_servers.append(name)\n              logger.info(\"Servidor %s conectado\", name)\n              await stop_event.wait()\n              # desconectar limpio\n              try:\n                  await session.close()\n              except Exception:\n                  logger.exception(\"Error cerrando session %s\", name)\n      except Exception:\n          logger.exception(\"Error en _run_server %s\", name)\n\n- Disconnect:\n  async def disconnect_server(self, name):\n      if name not in self._server_tasks:\n          return False\n      task, stop_event = self._server_tasks.pop(name)\n      stop_event.set()\n      await task\n      # Ya se espera que task cierre session y limpie\n\nConclusión\nEl código tiene muy buena base: uso de dataclasses, separación en manager/chat/history y mejoras ya introducidas (timeouts, logging). Sin embargo hay dos problemas críticos que deben arreglarse antes de usarlo en producción: 1) mantener vivos los contextos stdio_client (la sesión se almacena pero el context manager termina inmediatamente), y 2) no bloquear el event loop con entradas sincrónicas. También corregir el comportamiento de instalación de dependencias y revisar la sanitización de inputs. Si quieren, puedo:\n- Proponer un parche (diff) que reemplace la parte de connect_server por la implementación basada en tasks/events.\n- Proveer implementaciones completas para sanitize_input, persistencia de ChatHistory y ejemplos de tests unitarios.\n\n ¿Qué prefieren que haga a continuación? (p. ej. generar parches automáticos para los puntos 1–3, o un PR con cambios y tests)",
+        "lastDecision": null,
+        "rawResponse": null
       },
       "measured": {
         "width": 100,
@@ -105,13 +92,15 @@
       "id": "join-1777231520754",
       "type": "join",
       "position": {
-        "x": 1077.1210509260497,
-        "y": 186.01274773450808
+        "x": 925.1210509260497,
+        "y": 306.0127477345081
       },
       "data": {
         "label": "Join",
         "status": "idle",
-        "output": null
+        "output": null,
+        "lastDecision": null,
+        "rawResponse": null
       },
       "measured": {
         "width": 100,
@@ -124,38 +113,44 @@
       "id": "conditionalAgent-1777232012331",
       "type": "conditionalAgent",
       "position": {
-        "x": 1280.941013662902,
-        "y": 130.83028980889466
+        "x": 863.2167139356906,
+        "y": 409.11291319726683
       },
       "data": {
         "label": "Router Agent",
-        "options": "False, True",
-        "instructions": "Analyze the request and decide which department should handle it. Return ONLY the name of the department.",
+        "options": "true,false",
+        "instructions": "Debes revisar si los cambios se hicieron bien.\nrevisa los archivos.\n\nsi se encesita revisar devuelve true, de lo contrario, devuelve un resumen de lo hecho",
         "status": "idle",
-        "output": null
+        "output": null,
+        "lastDecision": null,
+        "rawResponse": null
       },
       "measured": {
         "width": 300,
-        "height": 200
+        "height": 202
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "anyJoin-1777253439027",
+      "type": "anyJoin",
+      "position": {
+        "x": 77.93857370111208,
+        "y": 124.16962033309028
+      },
+      "data": {
+        "label": "Any Join"
+      },
+      "measured": {
+        "width": 100,
+        "height": 38
       },
       "selected": false,
       "dragging": false
     }
   ],
   "edges": [
-    {
-      "source": "start-1",
-      "target": "agent-1777229983663",
-      "animated": true,
-      "id": "xy-edge__start-1-agent-1777229983663",
-      "selected": false
-    },
-    {
-      "source": "agent-1777229983663",
-      "target": "fork-1777231484621",
-      "animated": true,
-      "id": "xy-edge__agent-1777229983663-fork-1777231484621"
-    },
     {
       "source": "fork-1777231484621",
       "sourceHandle": "b",
@@ -183,6 +178,33 @@
       "target": "conditionalAgent-1777232012331",
       "animated": true,
       "id": "xy-edge__join-1777231520754-conditionalAgent-1777232012331"
+    },
+    {
+      "source": "agent-1777229983663",
+      "target": "fork-1777231484621",
+      "animated": true,
+      "id": "xy-edge__agent-1777229983663-fork-1777231484621"
+    },
+    {
+      "source": "start-1",
+      "target": "anyJoin-1777253439027",
+      "targetHandle": "a",
+      "animated": true,
+      "id": "xy-edge__start-1-anyJoin-1777253439027a"
+    },
+    {
+      "source": "conditionalAgent-1777232012331",
+      "sourceHandle": "true",
+      "target": "anyJoin-1777253439027",
+      "targetHandle": "b",
+      "animated": true,
+      "id": "xy-edge__conditionalAgent-1777232012331true-anyJoin-1777253439027b"
+    },
+    {
+      "source": "anyJoin-1777253439027",
+      "target": "agent-1777229983663",
+      "animated": true,
+      "id": "xy-edge__anyJoin-1777253439027-agent-1777229983663"
     }
   ]
 }

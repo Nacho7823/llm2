@@ -35,7 +35,26 @@ export function NodeSidebar({ node, onUpdate, onClose, onTestAgent }: NodeSideba
     }
   }, [node?.id, node?.data?.output, node?.data?.status, node?.data?.lastDecision]);
 
-  if (!node || !localData) return null;
+  if (!node || !localData) {
+    return (
+      <div className="node-sidebar" style={sidebarStyle}>
+        <div style={headerStyle}>
+          <h2 style={titleStyle}>Node Settings</h2>
+          <button onClick={onClose} style={closeButtonStyle} title="Collapse Sidebar">
+            <svg style={{ width: '18px', height: '18px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+        <div style={{ padding: '40px 20px', textAlign: 'center', color: '#94a3b8', fontSize: '13px' }}>
+          <svg style={{ width: '32px', height: '32px', margin: '0 auto 12px', opacity: 0.3 }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M8 15a2 2 0 100-4 2 2 0 000 4zM8 15v4m4-12v12m4-8a2 2 0 100-4 2 2 0 000 4zM16 11v8" />
+          </svg>
+          <p>Select a node on the canvas to configure its properties and view execution results.</p>
+        </div>
+      </div>
+    );
+  }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -66,9 +85,9 @@ export function NodeSidebar({ node, onUpdate, onClose, onTestAgent }: NodeSideba
           <h2 style={titleStyle}>{localData.label || 'Node Settings'}</h2>
           <div style={idStyle}>ID: {node.id.split('-')[0]}...</div>
         </div>
-        <button onClick={onClose} style={closeButtonStyle}>
+        <button onClick={onClose} style={closeButtonStyle} title="Collapse Sidebar">
           <svg style={{ width: '18px', height: '18px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
           </svg>
         </button>
       </div>
@@ -79,9 +98,7 @@ export function NodeSidebar({ node, onUpdate, onClose, onTestAgent }: NodeSideba
         {(node.type === 'agent' || node.type === 'conditionalAgent') && (
           <SidebarTab active={activeTab === 'test'} onClick={() => setActiveTab('test')} label="Playground" />
         )}
-        {(localData.output || localData.status === 'completed' || localData.lastDecision) && (
-          <SidebarTab active={activeTab === 'output'} onClick={() => setActiveTab('output')} label="Results" />
-        )}
+        <SidebarTab active={activeTab === 'output'} onClick={() => setActiveTab('output')} label="Results" />
       </div>
 
       {/* Content */}
@@ -144,13 +161,11 @@ export function NodeSidebar({ node, onUpdate, onClose, onTestAgent }: NodeSideba
 }
 
 const sidebarStyle: React.CSSProperties = {
-  position: 'absolute', right: '16px', top: '80px', bottom: '16px',
-  width: '380px', backgroundColor: 'rgba(255, 255, 255, 0.9)',
-  backdropFilter: 'blur(12px)', color: '#1e293b',
-  border: '1px solid rgba(226, 232, 240, 0.8)',
-  boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.02)',
-  zIndex: 1000, display: 'flex', flexDirection: 'column',
-  pointerEvents: 'all', borderRadius: '24px', overflow: 'hidden'
+  width: '380px', backgroundColor: '#ffffff',
+  color: '#1e293b', borderLeft: '1px solid #e2e8f0',
+  display: 'flex', flexDirection: 'column',
+  height: '100%', flexShrink: 0,
+  overflow: 'hidden'
 };
 
 const headerStyle: React.CSSProperties = { padding: '20px 24px', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' };

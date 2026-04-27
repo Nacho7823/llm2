@@ -19,7 +19,7 @@ export const ResultsTab: React.FC<ResultsTabProps> = ({ localData }) => {
           borderRadius: '8px',
           border: '1px solid #f1f5f9'
         }}>
-          {localData.output || 'No output data yet.'}
+          {localData.status === 'running' ? 'Ejecutando...' : (localData.output || '(No ejecutado)')}
         </div>
       </SidebarField>
 

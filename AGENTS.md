@@ -1,7 +1,7 @@
 <!-- gitnexus:start -->
 # GitNexus — Code Intelligence
 
-This project is indexed by GitNexus as **app** (659 symbols, 996 relationships, 28 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
+This project is indexed by GitNexus as **llm2** (860 symbols, 1290 relationships, 37 execution flows). Use the GitNexus MCP tools to understand code, assess impact, and navigate safely.
 
 > If any GitNexus tool warns the index is stale, run `npx gitnexus analyze` in terminal first.
 
@@ -24,10 +24,10 @@ This project is indexed by GitNexus as **app** (659 symbols, 996 relationships, 
 
 | Resource | Use for |
 |----------|---------|
-| `gitnexus://repo/app/context` | Codebase overview, check index freshness |
-| `gitnexus://repo/app/clusters` | All functional areas |
-| `gitnexus://repo/app/processes` | All execution flows |
-| `gitnexus://repo/app/process/{name}` | Step-by-step execution trace |
+| `gitnexus://repo/llm2/context` | Codebase overview, check index freshness |
+| `gitnexus://repo/llm2/clusters` | All functional areas |
+| `gitnexus://repo/llm2/processes` | All execution flows |
+| `gitnexus://repo/llm2/process/{name}` | Step-by-step execution trace |
 
 ## CLI
 

@@ -1,7 +1,0 @@
-{
-  "id": "flowmanager",
-  "name": "Sub-agent Flows",
-  "version": "1.0.0",
-  "description": "Create and manage sub-agent workflows",
-  "enabled": false
-}

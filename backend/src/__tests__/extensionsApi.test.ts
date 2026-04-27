@@ -90,6 +90,51 @@ describe('Extensions API Module', () => {
         body: { method: 'filesystem.read', args: { path: 'test.txt' } }
       })).rejects.toThrow('Extension test-ext is not enabled');
     });
+
+    it('should handle mcp.listTools call', async () => {
+      const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
+      const { getExtensions } = await import('../extensions/extensions.js');
+      const mcpApi = await import('../apis/mcpApi.js');
+
+      vi.mocked(getExtensions).mockReturnValue([
+        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', enabled: true, state: 'enable' as const }
+      ]);
+      vi.spyOn(mcpApi, 'getMCPToolsForLLM').mockResolvedValue([{ name: 'tool1', description: 'desc1', inputSchema: {} }]);
+
+      registerExtensionsApi(mockFastify);
+
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')[1];
+      
+      const result = await handler({ 
+        params: { id: 'test-ext' },
+        body: { method: 'mcp.listTools', args: {} }
+      });
+
+      expect(result).toEqual({ result: { tools: [{ name: 'tool1', description: 'desc1', inputSchema: {} }] } });
+    });
+
+    it('should handle mcp.callTool call', async () => {
+      const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
+      const { getExtensions } = await import('../extensions/extensions.js');
+      const mcpApi = await import('../apis/mcpApi.js');
+
+      vi.mocked(getExtensions).mockReturnValue([
+        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', enabled: true, state: 'enable' as const }
+      ]);
+      vi.spyOn(mcpApi, 'executeMCPTool').mockResolvedValue({ success: true });
+
+      registerExtensionsApi(mockFastify);
+
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')[1];
+      
+      const result = await handler({ 
+        params: { id: 'test-ext' },
+        body: { method: 'mcp.callTool', args: { toolName: 'tool1', arguments: {} } }
+      });
+
+      expect(result).toEqual({ result: { success: true } });
+      expect(mcpApi.executeMCPTool).toHaveBeenCalledWith('tool1', {});
+    });
   });
 
   describe('GET /api/extensions', () => {

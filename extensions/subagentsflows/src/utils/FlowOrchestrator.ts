@@ -31,6 +31,7 @@ export class FlowOrchestrator {
   private processedCount: Map<string, number>;
   private skippedNodes: Set<string>;
   private nodeOutputs: Map<string, string>;
+  private hasTriggered: Set<string>;
 
   constructor(
     nodes: Node[],
@@ -46,6 +47,7 @@ export class FlowOrchestrator {
     this.processedCount = new Map();
     this.skippedNodes = new Set();
     this.nodeOutputs = new Map();
+    this.hasTriggered = new Set();
   }
 
   async execute(): Promise<void> {
@@ -132,7 +134,7 @@ export class FlowOrchestrator {
         output = result.output;
       } else if (node.type === 'fork') {
         output = collectedInputs;
-      } else if (node.type === 'join') {
+      } else if (node.type === 'join' || node.type === 'anyJoin') {
         output = collectedInputs;
       } else if (node.type === 'condition') {
         const isTrue = /^(yes|true|1|si)$/i.test(collectedInputs.trim());
@@ -189,7 +191,13 @@ export class FlowOrchestrator {
       const currentCount = (this.processedCount.get(childId) || 0) + 1;
       this.processedCount.set(childId, currentCount);
       
-      if (currentCount === (inDegree.get(childId) || 0)) {
+      const childNode = this.nodes.find(n => n.id === childId);
+      if (childNode && childNode.type === 'anyJoin') {
+        if (!this.hasTriggered.has(childId)) {
+          this.hasTriggered.add(childId);
+          queue.push(childId);
+        }
+      } else if (currentCount === (inDegree.get(childId) || 0)) {
         queue.push(childId);
       }
     }
@@ -204,7 +212,7 @@ export class FlowOrchestrator {
       this.processedCount.set(skipId, currentCount);
 
       const skipNode = this.nodes.find(n => n.id === skipId);
-      if (skipNode && skipNode.type !== 'join') {
+      if (skipNode && skipNode.type !== 'join' && skipNode.type !== 'anyJoin') {
         if (!this.skippedNodes.has(skipId)) {
           this.skippedNodes.add(skipId);
           this.callbacks.onNodeStatusChange(skipId, 'idle');
@@ -212,8 +220,15 @@ export class FlowOrchestrator {
           const furtherEdges = this.edges.filter(e => e.source === skipId);
           furtherEdges.forEach(e => skipQueue.push({ target: e.target, source: skipId }));
         }
-      } else if (skipNode && skipNode.type === 'join') {
-        if (currentCount === (inDegree.get(skipId) || 0)) {
+      } else if (skipNode && (skipNode.type === 'join' || skipNode.type === 'anyJoin')) {
+        if (skipNode.type === 'anyJoin') {
+          if (currentCount === (inDegree.get(skipId) || 0)) {
+            if (!this.hasTriggered.has(skipId)) {
+              this.hasTriggered.add(skipId);
+              queue.push(skipId);
+            }
+          }
+        } else if (currentCount === (inDegree.get(skipId) || 0)) {
           queue.push(skipId);
         }
       }
@@ -230,8 +245,14 @@ export class FlowOrchestrator {
     ];
     
     try {
-      const res = await this.callApi('llm.chat', { messages });
-      return { output: res.result?.text || "No output generated." };
+      const response = await fetch('/api/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'default', messages })
+      });
+      const data = await response.json();
+      const text = data.choices?.[0]?.message?.content;
+      return { output: text || "No output generated." };
     } catch (error) {
       return { output: "Error: LLM call failed." };
     }
@@ -253,8 +274,18 @@ export class FlowOrchestrator {
       { role: 'user' as const, content: collectedInputs || "Analyze and route this." }
     ];
 
-    const res = await this.callApi('llm.chat', { messages });
-    const responseText = (res.result?.text || "").trim();
+    let responseText = "";
+    try {
+      const response = await fetch('/api/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'default', messages })
+      });
+      const data = await response.json();
+      responseText = (data.choices?.[0]?.message?.content || "").trim();
+    } catch (error) {
+      responseText = "Error: LLM call failed.";
+    }
     
     const decisionMatch = responseText.match(/DECISION:\s*([^\n|]+)/i);
     const messageMatch = responseText.match(/MESSAGE:\s*([\s\S]*)/i);

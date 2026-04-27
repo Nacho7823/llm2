@@ -46,7 +46,24 @@ async function buildTools() {
     acc[t.name] = {
       description: t.description,
       inputSchema: jsonSchema(t.inputSchema),
-      execute: async (args: Record<string, unknown>) => executeMCPTool(t.name, args)
+      execute: async (args: Record<string, unknown>) => {
+        try {
+          const result = await executeMCPTool(t.name, args);
+          const resultStr = typeof result === 'string' ? result : JSON.stringify(result);
+          
+          // Limit to ~10k characters to prevent context overflow safely
+          const MAX_CHARS = 10000; 
+          
+          if (resultStr && resultStr.length > MAX_CHARS) {
+            console.warn(`[LLM] Tool ${t.name} output truncated from ${resultStr.length} to ${MAX_CHARS} chars`);
+            return resultStr.substring(0, MAX_CHARS) + `\n\n... [OUTPUT TRUNCATED: The result was too large (${resultStr.length} characters) and has been truncated to fit in context. Please use more specific queries or filters.]`;
+          }
+          
+          return result;
+        } catch (error) {
+          return { error: error instanceof Error ? error.message : String(error) };
+        }
+      }
     };
     return acc;
   }, {} as Record<string, {
@@ -65,6 +82,17 @@ async function buildTools() {
   };
 }
 
+// Helper to prevent bloated history
+function truncateHistory(messages: Message[]): Array<{ role: 'system' | 'user' | 'assistant', content: string }> {
+  return messages.map(m => {
+    let content = m.content || '';
+    if (typeof content === 'string' && content.length > 15000) {
+      content = content.substring(0, 15000) + '\n\n... [MESSAGE TRUNCATED DUE TO LENGTH]';
+    }
+    return { role: m.role, content };
+  });
+}
+
 export async function chat({ messages, config }: LLMChatOptions): Promise<string> {
   const provider = createProvider(config);
 
@@ -73,15 +101,19 @@ export async function chat({ messages, config }: LLMChatOptions): Promise<string
 
     const allMessages = [
       ...(systemMessage ? [{ role: 'system' as const, content: systemMessage }] : []),
-      ...messages.map(m => ({ role: m.role, content: m.content }))
+      ...truncateHistory(messages)
     ];
 
     const result = await generateText({
       model: provider(getModel(config)),
       messages: allMessages,
       tools,
-      stopWhen: stepCountIs(5)
+      stopWhen: stepCountIs(9999) // Essentially unlimited tool calls
     });
+
+    if (!result.text && result.steps && result.steps.length > 0) {
+      return `[Agent completed ${result.steps.length} steps using tools but did not produce a final text response. You may need to refine your instructions.]`;
+    }
 
     return result.text;
   } catch (error) {
@@ -100,14 +132,14 @@ export async function streamChat(
 
   const allMessages = [
     ...(systemMessage ? [{ role: 'system' as const, content: systemMessage }] : []),
-    ...messages.map(m => ({ role: m.role, content: m.content }))
+    ...truncateHistory(messages)
   ];
 
   const result = streamText({
     model: provider(getModel(config)),
     messages: allMessages,
     tools,
-    stopWhen: stepCountIs(5)
+    stopWhen: stepCountIs(9999) // Essentially unlimited tool calls
   });
 
   let fullText = '';

@@ -5,6 +5,7 @@ import { loadConfig, getConfig, updateConfigApp, getLLMConfig, getProviderConfig
 import { registerLLMApi } from './llmApi.js';
 import { registerExtensionsApi } from './extensionsApi.js';
 import { registerMCPApi } from './mcpApi.js';
+import { registerOpenAIApi } from './openaiApi.js';
 
 export const chats = new Map<string, Chat>();
 
@@ -12,6 +13,7 @@ function registerApi(fastify: FastifyInstance): void {
   registerLLMApi(fastify);
   registerExtensionsApi(fastify);
   registerMCPApi(fastify);
+  registerOpenAIApi(fastify);
 
   fastify.get('/api/health', async () => ({ status: 'ok' }));
 

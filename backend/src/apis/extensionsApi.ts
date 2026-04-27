@@ -13,6 +13,7 @@ import {
   disableExtension,
   getExtensionManifest,
 } from '../extensions/extensions.js';
+import { getMCPToolsForLLM, executeMCPTool } from './mcpApi.js';
 
 const execAsync = promisify(exec);
 
@@ -112,6 +113,8 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
           return handleBashCall(action, args);
         case 'llm':
           return handleLLMCall(action, args);
+        case 'mcp':
+          return handleMCPCall(action, args);
         default:
           throw new Error(`Unknown API module: ${module}`);
       }
@@ -171,5 +174,18 @@ async function handleLLMCall(action: string, args: any) {
       return { result: { text: response } };
     default:
       throw new Error(`Unknown LLM action: ${action}`);
+  }
+}
+
+async function handleMCPCall(action: string, args: any) {
+  switch (action) {
+    case 'listTools':
+      const tools = await getMCPToolsForLLM();
+      return { result: { tools } };
+    case 'callTool':
+      const response = await executeMCPTool(args.toolName, args.arguments || {});
+      return { result: response };
+    default:
+      throw new Error(`Unknown MCP action: ${action}`);
   }
 }
