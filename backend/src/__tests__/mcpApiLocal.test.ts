@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { mcpService } from '../services/MCPService.js';
 
 const clientConnectMock = vi.fn();
 const clientListToolsMock = vi.fn();
@@ -11,7 +12,6 @@ const clientConstructorMock = vi.fn(() => ({
   close: clientCloseMock
 }));
 const transportConstructorMock = vi.fn();
-const spawnMock = vi.fn();
 
 vi.mock('@modelcontextprotocol/sdk/client/index.js', () => ({
   Client: clientConstructorMock
@@ -19,10 +19,6 @@ vi.mock('@modelcontextprotocol/sdk/client/index.js', () => ({
 
 vi.mock('@modelcontextprotocol/sdk/client/stdio.js', () => ({
   StdioClientTransport: transportConstructorMock
-}));
-
-vi.mock('child_process', () => ({
-  spawn: spawnMock
 }));
 
 vi.mock('../config.js', () => ({
@@ -41,9 +37,12 @@ vi.mock('../config.js', () => ({
   updateConfigApp: vi.fn()
 }));
 
-describe('local MCP integration', () => {
-  beforeEach(() => {
+describe('local MCP integration via Service', () => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    // Reset service state
+    await mcpService.closeAll();
+    
     clientConnectMock.mockResolvedValue(undefined);
     clientListToolsMock.mockResolvedValue({
       tools: [
@@ -59,10 +58,8 @@ describe('local MCP integration', () => {
     });
   });
 
-  it('uses the official MCP stdio client for local tools instead of spawning its own JSON-RPC loop', async () => {
-    const { getMCPToolsForLLM } = await import('../apis/mcpApi.js');
-
-    const tools = await getMCPToolsForLLM();
+  it('uses the official MCP stdio client via MCPService', async () => {
+    const tools = await mcpService.getToolsForLLM();
 
     expect(transportConstructorMock).toHaveBeenCalledWith(expect.objectContaining({
       command: 'npx',
@@ -71,7 +68,6 @@ describe('local MCP integration', () => {
     expect(clientConstructorMock).toHaveBeenCalled();
     expect(clientConnectMock).toHaveBeenCalledTimes(1);
     expect(clientListToolsMock).toHaveBeenCalledTimes(1);
-    expect(spawnMock).not.toHaveBeenCalled();
     expect(tools).toEqual([
       {
         name: 'memory_read_graph',
@@ -81,10 +77,12 @@ describe('local MCP integration', () => {
     ]);
   });
 
-  it('reuses the MCP client to execute local tools', async () => {
-    const { executeMCPTool } = await import('../apis/mcpApi.js');
-
-    const result = await executeMCPTool('memory_read_graph', {});
+  it('reuses the MCP client instance in MCPService to execute tools', async () => {
+    // First call to initialize
+    await mcpService.getToolsForLLM();
+    
+    // Second call should reuse
+    const result = await mcpService.executeTool('memory_read_graph', {});
 
     expect(clientCallToolMock).toHaveBeenCalledWith({
       name: 'read_graph',
@@ -93,5 +91,8 @@ describe('local MCP integration', () => {
     expect(result).toEqual({
       content: [{ type: 'text', text: 'graph data' }]
     });
+    
+    // Should NOT have re-connected
+    expect(clientConnectMock).toHaveBeenCalledTimes(1);
   });
 });

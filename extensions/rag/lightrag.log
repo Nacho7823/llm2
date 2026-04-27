@@ -635,3 +635,27 @@ Request URL: http://127.0.0.1:3000/api/openai/v1/chat/completions
 2026-04-27 12:40:28,283 - lightrag - INFO - [] Process 10076 doc status load doc_status with 0 records
 2026-04-27 12:40:28,286 - uvicorn.error - INFO - Application startup complete.
 2026-04-27 12:40:28,286 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-27 14:15:25,590 - uvicorn.error - INFO - Shutting down
+2026-04-27 14:15:25,707 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-04-27 14:15:25,710 - lightrag - INFO - Successfully finalized 12 storages
+2026-04-27 14:15:25,711 - uvicorn.error - INFO - Application shutdown complete.
+2026-04-27 14:15:25,712 - uvicorn.error - INFO - Finished server process [10076]
+2026-04-27 14:15:41,374 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 14:15:42,738 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=768 max_token_size=8192
+2026-04-27 14:15:42,738 - lightrag - INFO - Send embedding dimension: True by env var (dimensions=768, has_param=True, binding=openai)
+2026-04-27 14:15:42,738 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 14:15:42,738 - lightrag - INFO - Reranking is disabled
+2026-04-27 14:15:43,740 - lightrag - INFO - [] Created new empty graph file: D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml
+2026-04-27 14:15:43,941 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-27 14:15:44,074 - uvicorn.error - INFO - Started server process [5240]
+2026-04-27 14:15:44,074 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-27 14:15:44,077 - lightrag - INFO - [] Process 5240 KV load full_docs with 0 records
+2026-04-27 14:15:44,077 - lightrag - INFO - [] Process 5240 KV load text_chunks with 0 records
+2026-04-27 14:15:44,079 - lightrag - INFO - [] Process 5240 KV load full_entities with 0 records
+2026-04-27 14:15:44,079 - lightrag - INFO - [] Process 5240 KV load full_relations with 0 records
+2026-04-27 14:15:44,080 - lightrag - INFO - [] Process 5240 KV load entity_chunks with 0 records
+2026-04-27 14:15:44,081 - lightrag - INFO - [] Process 5240 KV load relation_chunks with 0 records
+2026-04-27 14:15:44,081 - lightrag - INFO - [] Process 5240 KV load llm_response_cache with 0 records
+2026-04-27 14:15:44,083 - lightrag - INFO - [] Process 5240 doc status load doc_status with 0 records
+2026-04-27 14:15:44,083 - uvicorn.error - INFO - Application startup complete.
+2026-04-27 14:15:44,084 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)

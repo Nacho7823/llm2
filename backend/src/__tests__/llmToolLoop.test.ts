@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Message } from 'shared/types';
+import { mcpService } from '../services/MCPService.js';
 
 const generateTextMock = vi.fn();
 const streamTextMock = vi.fn();
 const providerFactoryMock = vi.fn(() => 'mock-model');
-const getMCPToolsForLLMMock = vi.fn();
-const executeMCPToolMock = vi.fn();
 
 vi.mock('ai', () => ({
   generateText: generateTextMock,
@@ -26,21 +25,26 @@ vi.mock('../config.js', () => ({
       model: 'gpt-5-mini',
       apiKey: 'test-key',
       baseUrl: 'http://localhost:8080/'
+    },
+    mcp: {
+      servers: {}
     }
   })),
   resolveApiKey: vi.fn(() => 'test-key'),
   resolveBaseUrl: vi.fn(() => 'http://localhost:8080/')
 }));
 
-vi.mock('../apis/mcpApi.js', () => ({
-  getMCPToolsForLLM: getMCPToolsForLLMMock,
-  executeMCPTool: executeMCPToolMock
+vi.mock('../services/MCPService.js', () => ({
+  mcpService: {
+    getToolsForLLM: vi.fn(),
+    executeTool: vi.fn()
+  }
 }));
 
 describe('llm tool loop integration', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    getMCPToolsForLLMMock.mockResolvedValue([
+    vi.mocked(mcpService.getToolsForLLM).mockResolvedValue([
       {
         name: 'memory_read_graph',
         description: 'Read the graph',
@@ -61,7 +65,7 @@ describe('llm tool loop integration', () => {
   });
 
   it('passes executable tools to generateText and lets the SDK handle multi-step tool use', async () => {
-    const { chat } = await import('../llms/llm.js');
+    const { chat } = await import('../services/llm.js');
 
     const messages: Message[] = [
       { id: '1', role: 'user', content: 'Usa memory para leer el grafo', timestamp: Date.now() }
@@ -76,11 +80,11 @@ describe('llm tool loop integration', () => {
     expect(call?.tools?.memory_read_graph?.execute).toBeTypeOf('function');
 
     await call.tools.memory_read_graph.execute({});
-    expect(executeMCPToolMock).toHaveBeenCalledWith('memory_read_graph', {});
+    expect(mcpService.executeTool).toHaveBeenCalledWith('memory_read_graph', {});
   });
 
   it('passes executable tools to streamText too', async () => {
-    const { streamChat } = await import('../llms/llm.js');
+    const { streamChat } = await import('../services/llm.js');
 
     const messages: Message[] = [
       { id: '1', role: 'user', content: 'Usa memory para leer el grafo', timestamp: Date.now() }
@@ -98,6 +102,6 @@ describe('llm tool loop integration', () => {
     expect(call?.tools?.memory_read_graph?.execute).toBeTypeOf('function');
 
     await call.tools.memory_read_graph.execute({});
-    expect(executeMCPToolMock).toHaveBeenCalledWith('memory_read_graph', {});
+    expect(mcpService.executeTool).toHaveBeenCalledWith('memory_read_graph', {});
   });
 });

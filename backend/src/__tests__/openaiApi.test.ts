@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-vi.mock('../llms/llm.js', () => ({
+vi.mock('../services/llm.js', () => ({
   chat: vi.fn(),
   streamChat: vi.fn()
 }));
@@ -32,7 +32,7 @@ describe('OpenAI API Proxy Module', () => {
 
   it('should pass onlyExternalTools=true to handler for external endpoint', async () => {
     const { registerOpenAIApi } = await import('../apis/openaiApi.js');
-    const { chat } = await import('../llms/llm.js');
+    const { chat } = await import('../services/llm.js');
     registerOpenAIApi(mockFastify);
 
     // Get the handler for the external endpoint
@@ -52,7 +52,7 @@ describe('OpenAI API Proxy Module', () => {
 
   it('should handle non-streaming response correctly', async () => {
     const { registerOpenAIApi } = await import('../apis/openaiApi.js');
-    const { chat } = await import('../llms/llm.js');
+    const { chat } = await import('../services/llm.js');
     vi.mocked(chat).mockResolvedValue('Mock Response');
 
     registerOpenAIApi(mockFastify);

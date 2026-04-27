@@ -1,32 +1,35 @@
 import { describe, it, expect, vi } from 'vitest';
 import { jsonSchema } from 'ai';
+import { mcpService } from '../services/MCPService.js';
 
-vi.mock('../apis/mcpApi.js', () => ({
-  getMCPToolsForLLM: vi.fn().mockResolvedValue([
-    {
-      name: 'websearch_search',
-      description: 'Search the web for information',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          query: { type: 'string', description: 'The search query' }
-        },
-        required: ['query']
+vi.mock('../services/MCPService.js', () => ({
+  mcpService: {
+    getToolsForLLM: vi.fn().mockResolvedValue([
+      {
+        name: 'websearch_search',
+        description: 'Search the web for information',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            query: { type: 'string', description: 'The search query' }
+          },
+          required: ['query']
+        }
+      },
+      {
+        name: 'memory_read',
+        description: 'Read from memory',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            key: { type: 'string', description: 'Memory key' }
+          },
+          required: ['key']
+        }
       }
-    },
-    {
-      name: 'memory_read',
-      description: 'Read from memory',
-      inputSchema: {
-        type: 'object',
-        properties: {
-          key: { type: 'string', description: 'Memory key' }
-        },
-        required: ['key']
-      }
-    }
-  ]),
-  executeMCPTool: vi.fn().mockResolvedValue({ result: 'success' })
+    ]),
+    executeTool: vi.fn().mockResolvedValue({ result: 'success' })
+  }
 }));
 
 vi.mock('../config.js', () => ({
@@ -34,10 +37,9 @@ vi.mock('../config.js', () => ({
   resolveBaseUrl: vi.fn().mockReturnValue('https://api.openai.com/v1')
 }));
 
-describe('LLM Tools Integration', () => {
+describe('LLM Tools Integration via Service', () => {
   it('should transform MCP tools to AI SDK format', async () => {
-    const { getMCPToolsForLLM } = await import('../apis/mcpApi.js');
-    const tools = await getMCPToolsForLLM();
+    const tools = await mcpService.getToolsForLLM();
     
     const transformedTools = tools.reduce((acc, t) => {
       acc[t.name] = {
@@ -56,11 +58,9 @@ describe('LLM Tools Integration', () => {
   });
 
   it('should handle empty tools array', async () => {
-    const { getMCPToolsForLLM } = await import('../apis/mcpApi.js');
+    vi.mocked(mcpService.getToolsForLLM).mockResolvedValueOnce([]);
     
-    vi.mocked(getMCPToolsForLLM).mockResolvedValueOnce([]);
-    
-    const tools = await getMCPToolsForLLM();
+    const tools = await mcpService.getToolsForLLM();
     const transformedTools = tools.reduce((acc, t: any) => {
       acc[t.name] = {
         description: t.description,
@@ -73,8 +73,7 @@ describe('LLM Tools Integration', () => {
   });
 
   it('should preserve input schema structure', async () => {
-    const { getMCPToolsForLLM } = await import('../apis/mcpApi.js');
-    const tools = await getMCPToolsForLLM();
+    const tools = await mcpService.getToolsForLLM();
     
     const searchTool = tools.find(t => t.name === 'websearch_search');
     expect(searchTool).toBeDefined();

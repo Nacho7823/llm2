@@ -1,12 +1,12 @@
 import { jsonSchema } from 'ai';
-import { executeMCPTool } from '../apis/mcpApi.js';
+import { mcpService } from '../services/MCPService.js';
 
 /**
  * Executes an MCP tool with standardized truncation and error handling.
  */
 export async function executeTool(name: string, args: Record<string, unknown>): Promise<any> {
   try {
-    const result = await executeMCPTool(name, args);
+    const result = await mcpService.executeTool(name, args);
     const resultStr = typeof result === 'string' ? result : JSON.stringify(result);
     
     const MAX_CHARS = 10000; 

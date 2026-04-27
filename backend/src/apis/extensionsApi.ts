@@ -5,14 +5,8 @@ import { fileURLToPath } from 'url';
 import fs from 'fs/promises';
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import {
-  discoverExtensions,
-  getExtensions,
-  enableExtension,
-  disableExtension,
-  getExtensionManifest,
-} from '../extensions/extensions.js';
-import { getMCPToolsForLLM, executeMCPTool } from './mcpApi.js';
+import { extensionService } from '../services/ExtensionService.js';
+import { mcpService } from '../services/MCPService.js';
 
 const execAsync = promisify(exec);
 
@@ -24,7 +18,7 @@ const DEV_MODE = process.env.NODE_ENV !== 'production';
 
 export function registerExtensionsApi(fastify: FastifyInstance): void {
   // Discovery on startup
-  discoverExtensions();
+  extensionService.discover();
 
   // Register static file serving for extensions
   fastify.register(fastifyStatic, {
@@ -34,14 +28,12 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
   });
 
   fastify.get('/api/extensions', async () => {
-    // Re-scan to find new extensions in dev
-    discoverExtensions();
-    return { extensions: getExtensions() };
+    return { extensions: extensionService.getAll() };
   });
 
   fastify.get<{ Params: { id: string } }>('/api/extensions/:id', async (request) => {
     const { id } = request.params;
-    const ext = getExtensions().find(e => e.id === id);
+    const ext = extensionService.getById(id);
     if (!ext) {
       throw new Error(`Extension ${id} not found`);
     }
@@ -50,7 +42,7 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
 
   fastify.get<{ Params: { id: string } }>('/api/extensions/:id/manifest', async (request) => {
     const { id } = request.params;
-    const manifest = getExtensionManifest(id);
+    const manifest = extensionService.getManifest(id);
     if (!manifest) {
       throw new Error(`Extension ${id} not found`);
     }
@@ -59,37 +51,36 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
 
   fastify.post<{ Params: { id: string } }>('/api/extensions/:id/enable', async (request) => {
     const { id } = request.params;
-    await enableExtension(id);
+    await extensionService.enable(id);
     return { success: true };
   });
 
   fastify.post<{ Params: { id: string } }>('/api/extensions/:id/disable', async (request) => {
     const { id } = request.params;
-    await disableExtension(id);
+    await extensionService.disable(id);
     return { success: true };
   });
 
   fastify.post<{ Params: { id: string } }>('/api/extensions/:id/restart', async (request) => {
     const { id } = request.params;
-    const { restartExtension } = await import('../extensions/extensions.js');
-    await restartExtension(id);
+    await extensionService.restart(id);
     return { success: true };
   });
 
   fastify.post('/api/extensions/reload', async () => {
-    discoverExtensions();
-    return { extensions: getExtensions() };
+    return { extensions: extensionService.discover() };
   });
 
   fastify.get<{ Params: { id: string } }>('/api/extensions/:id/url', async (request) => {
     const { id } = request.params;
-    const manifest = getExtensionManifest(id);
-    if (!manifest) {
+    const manifest = extensionService.getManifest(id);
+    const ext = extensionService.getById(id);
+
+    if (!manifest || !ext) {
       throw new Error(`Extension ${id} not found`);
     }
 
-    const ext = getExtensions().find(e => e.id === id);
-    if (!ext?.enabled) {
+    if (!ext.enabled) {
       throw new Error(`Extension ${id} is not enabled`);
     }
 
@@ -108,7 +99,7 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
       const { id } = request.params;
       const { method, args } = request.body;
 
-      const ext = getExtensions().find(e => e.id === id);
+      const ext = extensionService.getById(id);
       if (!ext?.enabled) {
         throw new Error(`Extension ${id} is not enabled`);
       }
@@ -172,10 +163,10 @@ async function handleBashCall(action: string, args: any) {
 async function handleMCPCall(action: string, args: any) {
   switch (action) {
     case 'listTools':
-      const tools = await getMCPToolsForLLM();
+      const tools = await mcpService.getToolsForLLM();
       return { result: { tools } };
     case 'callTool':
-      const response = await executeMCPTool(args.toolName, args.arguments || {});
+      const response = await mcpService.executeTool(args.toolName, args.arguments || {});
       return { result: response };
     default:
       throw new Error(`Unknown MCP action: ${action}`);

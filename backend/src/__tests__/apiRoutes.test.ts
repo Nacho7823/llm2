@@ -42,6 +42,18 @@ vi.mock('../apis/mcpApi.js', () => ({
   registerMCPApi: vi.fn()
 }));
 
+vi.mock('../services/ChatService.js', () => ({
+  chatService: {
+    getAll: vi.fn().mockReturnValue([]),
+    get: vi.fn(),
+    create: vi.fn((title) => ({ id: 'mock-id', title: title || 'New Chat', messages: [], createdAt: Date.now(), updatedAt: Date.now() })),
+    delete: vi.fn().mockReturnValue(true),
+    update: vi.fn(),
+    addMessage: vi.fn()
+  }
+}));
+
+
 describe('API Routes Module', () => {
   let mockFastify: ReturnType<typeof createMockFastify>;
 
@@ -180,14 +192,13 @@ describe('Chats Management', () => {
 
     registerApi(mockFastify as any);
 
+    const { chatService } = await import('../services/ChatService.js');
     const createHandler = mockPost.mock.calls.find((c: any) => c[0] === '/api/chats')![1];
     const result = await createHandler({ body: { title: 'My Chat' } });
 
-    expect(result).toHaveProperty('id');
+    expect(chatService.create).toHaveBeenCalledWith('My Chat');
     expect(result.title).toBe('My Chat');
-    expect(result.messages).toEqual([]);
-    expect(result.createdAt).toBeDefined();
-    expect(result.updatedAt).toBeDefined();
+
   });
 
   it('should use default title when not provided', async () => {

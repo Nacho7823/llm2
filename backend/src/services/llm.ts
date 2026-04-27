@@ -1,77 +1,38 @@
 import { generateText, streamText, stepCountIs } from 'ai';
-import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
-import { getMCPToolsForLLM } from '../apis/mcpApi.js';
+import { mcpService } from './MCPService.js';
 import { getConfig } from '../config.js';
 import { LLMConfig, Message, LLMChatOptions } from 'shared/types/index.js';
-import { executeTool, createSDKTool } from '../utils/llmTools.js';
-
-const toolSchemas = new Map<string, any>();
-
-/**
- * Creates an OpenAI-compatible provider with schema restoration.
- */
-function createProvider(config: LLMConfig) {
-  const baseUrl = config.baseUrl || 'http://localhost:11434/v1';
-
-  return createOpenAICompatible({
-    name: config.provider || 'openai',
-    apiKey: config.apiKey || 'not-needed',
-    baseURL: baseUrl,
-    fetch: async (url, options) => {
-      if (options?.body) {
-        try {
-          const body = JSON.parse(options.body as string);
-          if (body.tools) {
-            body.tools.forEach((t: any) => {
-              if (t.function && toolSchemas.has(t.function.name)) {
-                t.function.parameters = toolSchemas.get(t.function.name);
-              }
-            });
-            options.body = JSON.stringify(body);
-          }
-        } catch (e) {
-          console.error('[LLM] Provider fetch error:', e);
-        }
-      }
-      return fetch(url, options);
-    }
-  });
-}
+import { createSDKTool, executeTool } from '../utils/llmTools.js';
+import { llmProviderFactory } from '../utils/LLMProviderFactory.js';
+import { systemTools } from '../utils/SystemTools.js';
 
 /**
  * Orchestrates the tool set for a given request.
  */
-async function buildTools(dynamicTools: any[] = [], onlyExternalTools: boolean = false) {
+async function buildTools(
+  toolSchemas: Map<string, any>,
+  dynamicTools: any[] = [], 
+  onlyExternalTools: boolean = false
+) {
   const tools: Record<string, any> = {};
-  toolSchemas.clear();
 
-  const mcpToolsList = await getMCPToolsForLLM();
-  
   // 1. System Tools
   if (!onlyExternalTools) {
-    const webGetSchema = {
-      type: 'object',
-      properties: { url: { type: 'string', description: 'The URL to fetch' } },
-      required: ['url']
-    };
-    toolSchemas.set('web_get', webGetSchema);
-    tools['web_get'] = createSDKTool('Fetch content from a URL', webGetSchema, async ({ url }) => {
-      try {
-        const response = await fetch(url);
-        return (await response.text()).substring(0, 5000);
-      } catch (error) {
-        return `Error: ${error instanceof Error ? error.message : String(error)}`;
-      }
-    });
+    for (const st of systemTools) {
+      toolSchemas.set(st.name, st.parameters);
+      tools[st.name] = createSDKTool(st.description, st.parameters, st.execute);
+    }
   }
 
-  // 2. MCP Tools (Filtered for pure mode)
+  // 2. MCP Tools
+  const mcpToolsList = await mcpService.getToolsForLLM();
   const toolsToInject = onlyExternalTools 
     ? mcpToolsList.filter(t => t.name.startsWith('websearch_') || t.name.startsWith('exa-remote_'))
     : mcpToolsList;
 
   for (const t of toolsToInject) {
     toolSchemas.set(t.name, t.inputSchema);
+    // Use executeTool from utils to ensure truncation and safe error handling
     tools[t.name] = createSDKTool(t.description, t.inputSchema, (args) => executeTool(t.name, args));
   }
 
@@ -113,10 +74,11 @@ function prepareMessages(options: LLMChatOptions, systemMessage?: string) {
 
 export async function chat(options: LLMChatOptions): Promise<string> {
   const { config, tools: dynamicTools, onlyExternalTools, toolChoice } = options;
-  const provider = createProvider(config);
+  const toolSchemas = new Map<string, any>();
+  const provider = llmProviderFactory.createProvider(config, toolSchemas);
 
   try {
-    const { tools, systemMessage } = await buildTools(dynamicTools, onlyExternalTools);
+    const { tools, systemMessage } = await buildTools(toolSchemas, dynamicTools, onlyExternalTools);
     const messages = prepareMessages(options, systemMessage);
 
     const result = await generateText({
@@ -124,8 +86,9 @@ export async function chat(options: LLMChatOptions): Promise<string> {
       messages,
       tools,
       toolChoice,
+      maxSteps: 10,
       stopWhen: stepCountIs(999) 
-    });
+    } as any);
 
     return result.text || (result.steps?.length > 0 ? `[Agent completed ${result.steps.length} steps]` : '');
   } catch (error) {
@@ -139,10 +102,11 @@ export async function streamChat(
   onChunk: (chunk: string) => void
 ): Promise<string> {
   const { config, tools: dynamicTools, onlyExternalTools, toolChoice } = options;
-  const provider = createProvider(config);
+  const toolSchemas = new Map<string, any>();
+  const provider = llmProviderFactory.createProvider(config, toolSchemas);
 
   try {
-    const { tools, systemMessage } = await buildTools(dynamicTools, onlyExternalTools);
+    const { tools, systemMessage } = await buildTools(toolSchemas, dynamicTools, onlyExternalTools);
     const messages = prepareMessages(options, systemMessage);
 
     const result = streamText({
@@ -150,8 +114,9 @@ export async function streamChat(
       messages,
       tools,
       toolChoice,
+      maxSteps: 10,
       stopWhen: stepCountIs(999)
-    });
+    } as any);
 
     let fullText = '';
     for await (const chunk of result.textStream) {
@@ -164,3 +129,4 @@ export async function streamChat(
     throw error;
   }
 }
+

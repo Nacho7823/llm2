@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { chat, streamChat } from '../llms/llm.js';
+import { chat, streamChat } from '../services/llm.js';
 import { getConfig } from '../config.js';
 import { 
   convertToInternalMessages, 

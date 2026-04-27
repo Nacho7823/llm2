@@ -3,8 +3,8 @@ import cors from '@fastify/cors';
 import { config } from 'dotenv';
 import { loadConfig } from './config.js';
 import { registerApi } from './apis/api.js';
-import { discoverExtensions } from './extensions/extensions.js';
-import { getMCPToolsForLLM } from './apis/mcpApi.js';
+import { extensionService } from './services/ExtensionService.js';
+import { mcpService } from './services/MCPService.js';
 
 config();
 
@@ -13,12 +13,14 @@ const fastify = Fastify({ logger: true });
 await fastify.register(cors, { origin: true });
 
 loadConfig();
-const discovered = discoverExtensions();
 
-// Auto-start enabled extensions
+// Discovery and auto-start enabled extensions
+const discovered = extensionService.discover();
 for (const ext of discovered) {
   if (ext.enabled) {
-    import('./extensions/extensions.js').then(m => m.startExtension(ext.id)).catch(err => console.error(`[Extensions] Failed to start ${ext.id}:`, err));
+    extensionService.enable(ext.id).catch(err => 
+      console.error(`[Extensions] Failed to auto-start ${ext.id}:`, err)
+    );
   }
 }
 
@@ -29,8 +31,10 @@ const start = async () => {
     await fastify.listen({ port: 3000 });
     console.log('Server at http://localhost:3000');
     
-    // Auto-start enabled MCP servers
-    getMCPToolsForLLM().catch(err => console.error('[MCP] Failed to auto-start servers:', err));
+    // Trigger tool discovery (auto-connects enabled servers)
+    mcpService.getToolsForLLM().catch(err => 
+      console.error('[MCP] Failed to auto-start servers:', err)
+    );
   } catch (err) {
     fastify.log.error(err);
     process.exit(1);

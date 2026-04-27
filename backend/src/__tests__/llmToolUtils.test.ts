@@ -1,8 +1,11 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createSDKTool, executeTool } from '../utils/llmTools.js';
+import { mcpService } from '../services/MCPService.js';
 
-vi.mock('../apis/mcpApi.js', () => ({
-  executeMCPTool: vi.fn()
+vi.mock('../services/MCPService.js', () => ({
+  mcpService: {
+    executeTool: vi.fn()
+  }
 }));
 
 describe('LLM Tool Utils', () => {
@@ -16,9 +19,8 @@ describe('LLM Tool Utils', () => {
   });
 
   it('should execute tool and handle truncation', async () => {
-    const { executeMCPTool } = await import('../apis/mcpApi.js');
     const longString = 'a'.repeat(20000);
-    vi.mocked(executeMCPTool).mockResolvedValue(longString);
+    vi.mocked(mcpService.executeTool).mockResolvedValue(longString);
 
     const result = await executeTool('test_tool', {});
 
@@ -27,8 +29,7 @@ describe('LLM Tool Utils', () => {
   });
 
   it('should handle tool execution errors', async () => {
-    const { executeMCPTool } = await import('../apis/mcpApi.js');
-    vi.mocked(executeMCPTool).mockRejectedValue(new Error('MCP Fail'));
+    vi.mocked(mcpService.executeTool).mockRejectedValue(new Error('MCP Fail'));
 
     const result = await executeTool('fail_tool', {});
 

@@ -1,44 +1,40 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { extensionService } from '../services/ExtensionService.js';
 
-describe('Extensions Core Module', () => {
+describe('Extensions Core Service', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  describe('getExtensions', () => {
+  describe('getAll', () => {
     it('should return array of extensions', async () => {
-      const { getExtensions } = await import('../extensions/extensions.js');
-      const extensions = getExtensions();
+      const extensions = extensionService.getAll();
       expect(Array.isArray(extensions)).toBe(true);
     });
   });
 
-  describe('getExtension', () => {
+  describe('getById', () => {
     it('should return undefined for unknown id', async () => {
-      const { getExtension } = await import('../extensions/extensions.js');
-      const ext = getExtension('unknown');
+      const ext = extensionService.getById('unknown');
       expect(ext).toBeUndefined();
     });
   });
 
-  describe('enableExtension', () => {
+  describe('enable', () => {
     it('should throw error for unknown extension', async () => {
-      const { enableExtension } = await import('../extensions/extensions.js');
-      await expect(enableExtension('unknown')).rejects.toThrow('Extension unknown not found');
+      await expect(extensionService.enable('unknown')).rejects.toThrow('Extension unknown not found');
     });
   });
 
-  describe('disableExtension', () => {
+  describe('disable', () => {
     it('should throw error for unknown extension', async () => {
-      const { disableExtension } = await import('../extensions/extensions.js');
-      await expect(disableExtension('unknown')).rejects.toThrow('Extension unknown not found');
+      await expect(extensionService.disable('unknown')).rejects.toThrow('Extension unknown not found');
     });
   });
 
-  describe('getExtensionManifest', () => {
-    it('should return undefined when manifest does not exist', async () => {
-      const { getExtensionManifest } = await import('../extensions/extensions.js');
-      const manifest = getExtensionManifest('unknown-ext');
+  describe('getManifest', () => {
+    it('should return undefined when extension does not exist', async () => {
+      const manifest = extensionService.getManifest('unknown-ext');
       expect(manifest).toBeUndefined();
     });
   });

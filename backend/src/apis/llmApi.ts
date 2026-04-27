@@ -1,7 +1,4 @@
-import type { FastifyInstance } from 'fastify';
-import type { Message, LLMConfig, LLMRequest } from '../../../shared/types/index.js';
-import { chat, streamChat } from '../llms/llm.js';
-import { Readable } from 'stream';
+import { chatService } from '../services/ChatService.js';
 
 export function registerLLMApi(fastify: FastifyInstance): void {
   fastify.post<{ Body: LLMRequest }>('/api/llm/chat', async (request, reply) => {
@@ -17,26 +14,18 @@ export function registerLLMApi(fastify: FastifyInstance): void {
           read() {}
         });
 
+        // Initial empty chunk for immediate UI feedback
         streamObj.push(`data: ${JSON.stringify({ choices: [{ delta: { content: '' } }] })}\n\n`);
 
-        streamChat({ messages, config }, (chunk) => {
+        llmStreamChat({ messages, config }, (chunk) => {
           streamObj.push(`data: ${JSON.stringify({ choices: [{ delta: { content: chunk } }] })}\n\n`);
         }).then((fullText) => {
+          const assistantMessage = createAssistantMessage(fullText);
           streamObj.push('data: [DONE]\n\n');
           streamObj.push(null);
           
           if (chatId) {
-            import('./api.js').then(({ chats }) => {
-              const chat = chats.get(chatId);
-              if (chat) {
-                // Ensure messages are up-to-date in the backend state
-                chat.messages = messages;
-                const assistantMessage: Message = { id: crypto.randomUUID(), role: 'assistant', content: fullText, timestamp: Date.now() };
-                chat.messages.push(assistantMessage);
-                chat.updatedAt = Date.now();
-                chats.set(chatId, chat);
-              }
-            });
+            updateChatHistory(chatId, messages, assistantMessage);
           }
         }).catch((err) => {
           streamObj.push(`data: ${JSON.stringify({ error: err.message })}\n\n`);
@@ -46,19 +35,11 @@ export function registerLLMApi(fastify: FastifyInstance): void {
         return reply.send(streamObj);
       }
 
-      const text = await chat({ messages, config });
-      const assistantMessage: Message = { id: crypto.randomUUID(), role: 'assistant' as const, content: text, timestamp: Date.now() };
+      const text = await llmChat({ messages, config });
+      const assistantMessage = createAssistantMessage(text);
       
       if (chatId) {
-        import('./api.js').then(({ chats }) => {
-          const chatData = chats.get(chatId);
-          if (chatData) {
-            chatData.messages = messages;
-            chatData.messages.push(assistantMessage);
-            chatData.updatedAt = Date.now();
-            chats.set(chatId, chatData);
-          }
-        });
+        updateChatHistory(chatId, messages, assistantMessage);
       }
 
       return {
@@ -70,4 +51,20 @@ export function registerLLMApi(fastify: FastifyInstance): void {
       return { error: message, message };
     }
   });
+}
+
+function createAssistantMessage(content: string): Message {
+  return {
+    id: crypto.randomUUID(),
+    role: 'assistant',
+    content,
+    timestamp: Date.now()
+  };
+}
+
+/**
+ * Helper to update chat history in the local state.
+ */
+function updateChatHistory(chatId: string, messages: Message[], assistantMessage: Message) {
+  chatService.update(chatId, { messages: [...messages, assistantMessage] });
 }

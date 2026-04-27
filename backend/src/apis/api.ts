@@ -7,7 +7,7 @@ import { registerMCPApi } from './mcpApi.js';
 import { registerOpenAIApi } from './openaiApi.js';
 import { registerWorkspaceApi } from './workspaceApi.js';
 
-export const chats = new Map<string, Chat>();
+import { chatService } from '../services/ChatService.js';
 
 function registerApi(fastify: FastifyInstance): void {
   // registerLLMApi(fastify); // Deprecated in favor of OpenAI proxy
@@ -18,31 +18,24 @@ function registerApi(fastify: FastifyInstance): void {
 
   fastify.get('/api/health', async () => ({ status: 'ok' }));
 
-  fastify.get('/api/chats', async () => Array.from(chats.values()));
+  fastify.get('/api/chats', async () => chatService.getAll());
 
-  fastify.get<{ Params: { id: string } }>('/api/chats/:id', async (request) => {
+  fastify.get<{ Params: { id: string } }>('/api/chats/:id', async (request, reply) => {
     const { id } = request.params;
-    return chats.get(id);
+    const chat = chatService.get(id);
+    if (!chat) return reply.status(404).send({ error: 'Chat not found' });
+    return chat;
   });
 
   fastify.post<{ Body: { title?: string } }>('/api/chats', async (request) => {
-    const id = crypto.randomUUID();
-    const chat: Chat = {
-      id,
-      title: request.body?.title || 'New Chat',
-      messages: [],
-      createdAt: Date.now(),
-      updatedAt: Date.now()
-    };
-    chats.set(id, chat);
-    return chat;
+    return chatService.create(request.body?.title);
   });
 
   fastify.delete<{ Params: { id: string } }>('/api/chats/:id', async (request) => {
     const { id } = request.params;
-    chats.delete(id);
-    return { success: true };
+    return { success: chatService.delete(id) };
   });
+
 
   fastify.get('/api/config', async () => getConfig());
 

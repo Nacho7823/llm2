@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { jsonSchema } from 'ai';
 import type { Message } from 'shared/types';
 
-vi.mock('../llms/llm.js', () => ({
+vi.mock('../services/llm.js', () => ({
   chat: vi.fn().mockResolvedValue('Test response'),
   streamChat: vi.fn().mockResolvedValue('Streamed response')
 }));
@@ -84,7 +84,7 @@ describe('LLM API Integration', () => {
   });
 
   it('should call chat function with messages and config', async () => {
-    const { chat } = await import('../llms/llm.js');
+    const { chat } = await import('../services/llm.js');
     
     const messages: Message[] = [{ role: 'user', content: 'Hello', id: '1', timestamp: Date.now() }];
     const config = { provider: 'openai', model: 'gpt-5-mini' };
@@ -95,7 +95,7 @@ describe('LLM API Integration', () => {
   });
 
   it('should call streamChat function for streaming', async () => {
-    const { streamChat } = await import('../llms/llm.js');
+    const { streamChat } = await import('../services/llm.js');
     
     const messages: Message[] = [{ role: 'user', content: 'Hello', id: '1', timestamp: Date.now() }];
     const config = { provider: 'openai', model: 'gpt-5-mini' };
