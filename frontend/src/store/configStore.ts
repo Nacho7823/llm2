@@ -52,9 +52,15 @@ export const useConfigStore = create<ConfigState>((set) => ({
     config: { ...state.config, ...updates }
   })),
 
-  setLLMConfig: (llm) => set((state) => ({
-    config: { ...state.config, llm: { ...state.config.llm, ...llm } }
-  })),
+  setLLMConfig: (llm) => set((state) => {
+    const newConfig = { ...state.config, llm: { ...state.config.llm, ...llm } };
+    fetch('/api/config', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newConfig)
+    }).catch(err => console.error('Failed to persist LLM config:', err));
+    return { config: newConfig };
+  }),
 
   setExtensionsConfig: (extensions) => set((state) => ({
     config: { ...state.config, extensions: { ...state.config.extensions, ...extensions } }

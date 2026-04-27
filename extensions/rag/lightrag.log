@@ -796,3 +796,22 @@ Request URL: http://127.0.0.1:3000/api/openai/v1/chat/completions
 2026-04-27 17:15:24,555 - lightrag - INFO - [] Process 20460 doc status load doc_status with 0 records
 2026-04-27 17:15:24,556 - uvicorn.error - INFO - Application startup complete.
 2026-04-27 17:15:24,557 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-27 19:01:14,788 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 19:01:15,915 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=768 max_token_size=8192
+2026-04-27 19:01:15,917 - lightrag - INFO - Send embedding dimension: True by env var (dimensions=768, has_param=True, binding=openai)
+2026-04-27 19:01:15,917 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 19:01:15,917 - lightrag - INFO - Reranking is disabled
+2026-04-27 19:01:16,921 - lightrag - INFO - [] Created new empty graph file: D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml
+2026-04-27 19:01:17,097 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-27 19:01:17,243 - uvicorn.error - INFO - Started server process [5512]
+2026-04-27 19:01:17,243 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-27 19:01:17,243 - lightrag - INFO - [] Process 5512 KV load full_docs with 0 records
+2026-04-27 19:01:17,247 - lightrag - INFO - [] Process 5512 KV load text_chunks with 0 records
+2026-04-27 19:01:17,247 - lightrag - INFO - [] Process 5512 KV load full_entities with 0 records
+2026-04-27 19:01:17,247 - lightrag - INFO - [] Process 5512 KV load full_relations with 0 records
+2026-04-27 19:01:17,247 - lightrag - INFO - [] Process 5512 KV load entity_chunks with 0 records
+2026-04-27 19:01:17,247 - lightrag - INFO - [] Process 5512 KV load relation_chunks with 0 records
+2026-04-27 19:01:17,251 - lightrag - INFO - [] Process 5512 KV load llm_response_cache with 0 records
+2026-04-27 19:01:17,251 - lightrag - INFO - [] Process 5512 doc status load doc_status with 0 records
+2026-04-27 19:01:17,251 - uvicorn.error - INFO - Application startup complete.
+2026-04-27 19:01:17,254 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)

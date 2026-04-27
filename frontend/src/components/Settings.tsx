@@ -21,6 +21,8 @@ interface MCPServerFormData {
 export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsProps) {
   const [localLLM, setLocalLLM] = useState(config.llm);
   const [isSaving, setIsSaving] = useState(false);
+  const [isTestingLLM, setIsTestingLLM] = useState(false);
+  const [llmTestResult, setLlmTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [mcpServers, setMcpServers] = useState<Record<string, MCPServer>>(
     config.mcp?.servers || config.mcp || {}
   );
@@ -164,6 +166,38 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
     }
   };
 
+  const handleTestLLM = async () => {
+    setIsTestingLLM(true);
+    setLlmTestResult(null);
+    try {
+      const response = await fetch('/api/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: localLLM.model || 'default',
+          messages: [{ role: 'user', content: 'Say "Connection successful!"' }],
+          stream: false
+        })
+      });
+
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.message || error.error || `Error: ${response.statusText}`);
+      }
+
+      const data = await response.json();
+      const content = data.choices?.[0]?.message?.content || 'Empty response';
+      setLlmTestResult({ success: true, message: content });
+    } catch (error) {
+      setLlmTestResult({ 
+        success: false, 
+        message: error instanceof Error ? error.message : 'Test failed' 
+      });
+    } finally {
+      setIsTestingLLM(false);
+    }
+  };
+
   const renderContent = () => {
     switch (activeTab) {
       case 'llm':
@@ -220,13 +254,29 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
                     placeholder="https://api.openai.com/v1"
                   />
                 </div>
-                <button
-                  onClick={handleSaveLLM}
-                  disabled={isSaving}
-                  className="w-full px-4 py-3 bg-[var(--accent)] text-white font-semibold rounded-lg hover:opacity-90 disabled:opacity-50 transition-all shadow-sm"
-                >
-                  {isSaving ? 'Saving...' : 'Save Changes'}
-                </button>
+                {llmTestResult && (
+                  <div className={`p-3 rounded-lg text-xs font-medium ${
+                    llmTestResult.success ? 'bg-green-500/10 text-green-500' : 'bg-red-500/10 text-red-500'
+                  }`}>
+                    {llmTestResult.message}
+                  </div>
+                )}
+                <div className="flex gap-2">
+                  <button
+                    onClick={handleTestLLM}
+                    disabled={isTestingLLM || isSaving}
+                    className="flex-1 px-4 py-3 bg-[var(--bg)] border border-[var(--border)] text-[var(--text-h)] font-semibold rounded-lg hover:bg-[var(--bg-secondary)] disabled:opacity-50 transition-all shadow-sm"
+                  >
+                    {isTestingLLM ? 'Testing...' : 'Test API'}
+                  </button>
+                  <button
+                    onClick={handleSaveLLM}
+                    disabled={isSaving || isTestingLLM}
+                    className="flex-[2] px-4 py-3 bg-[var(--accent)] text-white font-semibold rounded-lg hover:opacity-90 disabled:opacity-50 transition-all shadow-sm"
+                  >
+                    {isSaving ? 'Saving...' : 'Save Changes'}
+                  </button>
+                </div>
               </div>
             </div>
           </section>

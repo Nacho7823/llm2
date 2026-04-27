@@ -10,6 +10,7 @@ import { systemTools } from '../utils/SystemTools.js';
  * Orchestrates the tool set for a given request.
  */
 async function buildTools(
+  config: LLMConfig,
   toolSchemas: Map<string, any>,
   dynamicTools: any[] = [], 
   onlyExternalTools: boolean = false
@@ -56,20 +57,24 @@ async function buildTools(
 
   return {
     tools,
-    systemMessage: onlyExternalTools ? undefined : 'You are a helpful assistant with access to tools.'
+    systemMessage: onlyExternalTools ? undefined : (config.systemPrompt || 'You are a helpful assistant.')
   };
 }
 
 function prepareMessages(options: LLMChatOptions, systemMessage?: string) {
+  console.log('[LLM] Preparing messages with systemMessage:', systemMessage);
   const history = options.messages.slice(-12).map((m: Message) => ({
     role: m.role as 'system' | 'user' | 'assistant',
     content: m.content
   }));
 
-  return [
+  const messages = [
     ...(systemMessage ? [{ role: 'system' as const, content: systemMessage }] : []),
     ...history
   ];
+  
+  console.log('[LLM] Final messages count:', messages.length);
+  return messages;
 }
 
 export async function chat(options: LLMChatOptions): Promise<string> {
@@ -78,7 +83,7 @@ export async function chat(options: LLMChatOptions): Promise<string> {
   const provider = llmProviderFactory.createProvider(config, toolSchemas);
 
   try {
-    const { tools, systemMessage } = await buildTools(toolSchemas, dynamicTools, onlyExternalTools);
+    const { tools, systemMessage } = await buildTools(config, toolSchemas, dynamicTools, onlyExternalTools);
     const messages = prepareMessages(options, systemMessage);
 
     const result = await generateText({
@@ -86,6 +91,8 @@ export async function chat(options: LLMChatOptions): Promise<string> {
       messages,
       tools,
       toolChoice,
+      temperature: config.temperature,
+      maxTokens: config.maxTokens,
       maxSteps: 10,
       stopWhen: stepCountIs(999) 
     } as any);
@@ -106,7 +113,7 @@ export async function streamChat(
   const provider = llmProviderFactory.createProvider(config, toolSchemas);
 
   try {
-    const { tools, systemMessage } = await buildTools(toolSchemas, dynamicTools, onlyExternalTools);
+    const { tools, systemMessage } = await buildTools(config, toolSchemas, dynamicTools, onlyExternalTools);
     const messages = prepareMessages(options, systemMessage);
 
     const result = streamText({
@@ -114,6 +121,8 @@ export async function streamChat(
       messages,
       tools,
       toolChoice,
+      temperature: config.temperature,
+      maxTokens: config.maxTokens,
       maxSteps: 10,
       stopWhen: stepCountIs(999)
     } as any);

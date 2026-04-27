@@ -13,7 +13,9 @@ export const llmService = {
       body: JSON.stringify({ 
         model: config.model || 'default', 
         messages: messages.map(m => ({ role: m.role, content: m.content })),
-        stream: !!onChunk 
+        stream: !!onChunk,
+        temperature: config.temperature,
+        max_tokens: config.maxTokens
       })
     });
 

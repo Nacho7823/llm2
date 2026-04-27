@@ -1,6 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type { Message, Chat, AppConfig } from '../../../shared/types/index.js';
 import { loadConfig, getConfig, updateConfigApp, getLLMConfig, getProviderConfig, updateProviderConfig, resetConfig } from '../config.js';
+import { agentService } from '../services/AgentService.js';
+import type { CustomAgent } from '../../../shared/types/agent.js';
 // import { registerLLMApi } from './llmApi.js';
 import { registerExtensionsApi } from './extensionsApi.js';
 import { registerMCPApi } from './mcpApi.js';
@@ -60,6 +62,24 @@ function registerApi(fastify: FastifyInstance): void {
 
   fastify.post('/api/config/reset', async () => {
     return resetConfig();
+  });
+
+  fastify.get('/api/agents', async () => agentService.getAll());
+  
+  fastify.post<{ Body: { name: string; systemPrompt: string } }>('/api/agents', async (request) => {
+    return agentService.create(request.body);
+  });
+
+  fastify.patch<{ Params: { id: string }, Body: Partial<CustomAgent> }>('/api/agents/:id', async (request, reply) => {
+    const { id } = request.params;
+    const agent = agentService.update(id, request.body);
+    if (!agent) return reply.status(404).send({ error: 'Agent not found' });
+    return agent;
+  });
+
+  fastify.delete<{ Params: { id: string } }>('/api/agents/:id', async (request) => {
+    const { id } = request.params;
+    return { success: agentService.delete(id) };
   });
 }
 

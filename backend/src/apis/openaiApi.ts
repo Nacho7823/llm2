@@ -11,12 +11,23 @@ export function registerOpenAIApi(fastify: FastifyInstance): void {
   
   const handleChatRequest = async (request: any, reply: any, onlyExternalTools: boolean = false) => {
     try {
-      const { model, messages, stream, tools, tool_choice } = request.body;
-      const config = getConfig().llm;
+      const { model, messages, stream, tools, tool_choice, temperature, max_tokens } = request.body;
+      const config = { ...getConfig().llm };
+      
+      // Override config with request parameters if provided
+      if (temperature !== undefined) config.temperature = temperature;
+      if (max_tokens !== undefined) config.maxTokens = max_tokens;
+      
       const targetModel = model || config.model;
 
       const internalMessages = convertToInternalMessages(messages);
       const chatId = request.headers['x-chat-id'] as string | undefined;
+
+      console.log('[OpenAI Proxy] Config being used:', {
+        systemPrompt: config.systemPrompt,
+        model: targetModel,
+        temperature: config.temperature
+      });
 
       // --- Streaming Response ---
       if (stream) {

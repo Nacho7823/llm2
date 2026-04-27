@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { SidebarSection, Slider } from './SidebarModules';
 import { useConfigStore } from '../store/configStore';
 import { FileExplorer, FolderPickerModal } from '.';
+import { AgentsSection } from './AgentsSection';
 
 interface RightSidebarProps {
   isOpen: boolean;
@@ -10,7 +11,7 @@ interface RightSidebarProps {
 export function RightSidebar({ isOpen }: RightSidebarProps) {
   const { config, setLLMConfig, updateConfig } = useConfigStore();
   const mcpServers = config.mcp?.servers || {};
-  const [activeTab, setActiveTab] = useState<'config' | 'workspace'>('config');
+  const [activeTab, setActiveTab] = useState<'config' | 'workspace' | 'agents'>('config');
   const [isPickerOpen, setIsPickerOpen] = useState(false);
 
   const handleSelectFolder = async (path: string) => {
@@ -70,21 +71,18 @@ export function RightSidebar({ isOpen }: RightSidebarProps) {
         >
           Workspace
         </button>
+        <button 
+          onClick={() => setActiveTab('agents')}
+          className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-all ${activeTab === 'agents' ? 'text-[var(--accent)] border-b-2 border-[var(--accent)] bg-[var(--bg)]/50' : 'text-[var(--text)] opacity-50 hover:opacity-80'}`}
+        >
+          Agents
+        </button>
       </div>
 
       <div className="p-4 overflow-y-auto flex-1 custom-scrollbar">
         {activeTab === 'config' ? (
           <div className="animate-in fade-in slide-in-from-left-2 duration-300">
             {/* LLM Configuration */}
-            <SidebarSection title="System Message">
-              <textarea 
-                className="w-full bg-[var(--bg)] border border-[var(--border)] rounded-lg p-3 text-xs text-[var(--text-h)] focus:ring-1 focus:ring-[var(--accent)] outline-none min-h-[120px] resize-none transition-all shadow-inner"
-                placeholder="System instructions..."
-                value={config.llm.systemPrompt || ''}
-                onChange={(e) => setLLMConfig({ systemPrompt: e.target.value })}
-              />
-            </SidebarSection>
-
             <SidebarSection title="Model Parameters">
               <Slider 
                 label="Temperature" 
@@ -125,7 +123,7 @@ export function RightSidebar({ isOpen }: RightSidebarProps) {
               </div>
             </SidebarSection>
           </div>
-        ) : (
+        ) : activeTab === 'workspace' ? (
           <div className="animate-in fade-in slide-in-from-right-2 duration-300">
             {/* Workspace Section */}
             <SidebarSection 
@@ -176,6 +174,10 @@ export function RightSidebar({ isOpen }: RightSidebarProps) {
               </div>
             </div>
           </SidebarSection>
+        </div>
+      ) : (
+        <div className="animate-in fade-in slide-in-from-right-2 duration-300">
+          <AgentsSection />
         </div>
       )}
     </div>
