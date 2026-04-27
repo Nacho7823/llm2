@@ -122,7 +122,13 @@ export class MCPService {
   }
 
   private async getLocalClient(serverId: string, command: string[]): Promise<any> {
-    const commandKey = command.join('\u0000');
+    const config = getConfig();
+    const openDir = config.openDirectory || process.cwd();
+
+    // Replace placeholders in command
+    const processedCommand = command.map(arg => arg.replace('{openDirectory}', openDir));
+
+    const commandKey = processedCommand.join('\u0000');
     const existing = this.localClients.get(serverId);
 
     if (existing && existing.commandKey === commandKey) {
@@ -133,7 +139,7 @@ export class MCPService {
       await this.closeLocalClient(serverId);
     }
 
-    const instance = await mcpClientFactory.createLocalClient(serverId, command);
+    const instance = await mcpClientFactory.createLocalClient(serverId, processedCommand);
     this.localClients.set(serverId, { ...instance, commandKey });
     return instance.client;
   }

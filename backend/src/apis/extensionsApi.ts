@@ -8,6 +8,8 @@ import { promisify } from 'util';
 import { extensionService } from '../services/ExtensionService.js';
 import { mcpService } from '../services/MCPService.js';
 
+import { getConfig } from '../config.js';
+
 const execAsync = promisify(exec);
 
 const __filename = fileURLToPath(import.meta.url);
@@ -113,6 +115,8 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
           return handleBashCall(action, args);
         case 'mcp':
           return handleMCPCall(action, args);
+        case 'config':
+          return handleConfigCall(action, args);
         default:
           throw new Error(`Unknown API module: ${module}. Note: 'llm' module is deprecated in favor of OpenAI proxy.`);
       }
@@ -134,7 +138,8 @@ async function handleFilesystemCall(action: string, args: any) {
     case 'read':
       return { result: await fs.readFile(safePath(args.path), 'utf-8') };
     case 'write':
-      await fs.writeFile(safePath(args.path), args.content, 'utf-8');
+      const encoding = (args.encoding as BufferEncoding) || 'utf-8';
+      await fs.writeFile(safePath(args.path), args.content, encoding);
       return { success: true };
     case 'list':
       return { result: await fs.readdir(safePath(args.path || '.')) };
@@ -145,6 +150,14 @@ async function handleFilesystemCall(action: string, args: any) {
       } catch {
         return { result: false };
       }
+    case 'getAbsolutePath':
+      return { result: { path: safePath(args.path) } };
+    case 'delete':
+      await fs.unlink(safePath(args.path));
+      return { success: true };
+    case 'rename':
+      await fs.rename(safePath(args.oldPath), safePath(args.newPath));
+      return { success: true };
     default:
       throw new Error(`Unknown filesystem action: ${action}`);
   }
@@ -170,5 +183,15 @@ async function handleMCPCall(action: string, args: any) {
       return { result: response };
     default:
       throw new Error(`Unknown MCP action: ${action}`);
+  }
+}
+
+async function handleConfigCall(action: string, args: any) {
+  const config = getConfig();
+  switch (action) {
+    case 'get':
+      return { result: config[args.key as keyof typeof config] };
+    default:
+      throw new Error(`Unknown config action: ${action}`);
   }
 }

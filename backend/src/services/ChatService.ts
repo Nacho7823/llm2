@@ -79,11 +79,15 @@ export class ChatService {
   public addMessage(chatId: string, message: Message) {
     const chat = this.chats.get(chatId);
     if (chat) {
-      chat.messages.push(message);
-      chat.updatedAt = Date.now();
-      this.save();
+      const exists = chat.messages.some(m => m.id === message.id);
+      if (!exists) {
+        chat.messages.push(message);
+        chat.updatedAt = Date.now();
+        this.save();
+      }
     }
   }
+
 }
 
 export const chatService = new ChatService();

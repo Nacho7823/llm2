@@ -88,6 +88,18 @@ export function registerMCPApi(fastify: FastifyInstance): void {
       return { success: false, error: error instanceof Error ? error.message : 'Connection failed' };
     }
   });
+
+  fastify.post('/api/mcp/restart', async () => {
+    try {
+      await mcpService.closeAll();
+      return { success: true, message: 'MCP servers restarted' };
+    } catch (error) {
+      return { 
+        success: false, 
+        error: error instanceof Error ? error.message : 'Failed to restart MCP servers' 
+      };
+    }
+  });
 }
 
 // These are kept for compatibility with other internal modules if needed

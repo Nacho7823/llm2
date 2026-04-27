@@ -36,6 +36,14 @@ function registerApi(fastify: FastifyInstance): void {
     return { success: chatService.delete(id) };
   });
 
+  fastify.patch<{ Params: { id: string }, Body: Partial<Chat> }>('/api/chats/:id', async (request, reply) => {
+    const { id } = request.params;
+    const chat = chatService.update(id, request.body);
+    if (!chat) return reply.status(404).send({ error: 'Chat not found' });
+    return chat;
+  });
+
+
 
   fastify.get('/api/config', async () => getConfig());
 

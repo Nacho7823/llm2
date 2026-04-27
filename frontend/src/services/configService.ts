@@ -100,5 +100,15 @@ export const configService = {
       throw new Error(`Test MCP server error: ${response.statusText}`);
     }
     return response.json();
+  },
+
+  async restartMCPServers(): Promise<{ success: boolean; message?: string; error?: string }> {
+    const response = await fetch(`${API_BASE}/mcp/restart`, {
+      method: 'POST'
+    });
+    if (!response.ok) {
+      throw new Error(`Restart MCP servers error: ${response.statusText}`);
+    }
+    return response.json();
   }
 };

@@ -48,47 +48,6 @@ app
 └── package.json    
 ```
 
-```mermaid
-mindmap
-  root((App))
-    frontend
-      components
-        ChatBox.tsx
-        SideBarHistory.tsx
-        Settings.tsx
-      pages
-        ChatPage.tsx
-        ExtensionsPage.tsx
-        SettingsPage.tsx
-      services
-        llmService.ts
-        extensionsService.ts
-        configService.ts
-      hooks
-        useChat.ts
-        useExtensions.ts
-        useConfig.ts
-      store
-        chatStore.ts
-        extensionsStore.ts
-        configStore.ts
-      utils
-        utils.ts
-    backend
-      apis
-        api.ts
-        extensionsApi.ts
-        llmApi.ts
-      extensions
-        extensions.ts
-        folderDiffViewer.ts
-        flowManager.ts
-      llms
-        llm.ts
-        extensions.ts
-      config.ts
-
-```
 
 Los componentes son genericos
 Los componentes deben estar en algun elemento de pages

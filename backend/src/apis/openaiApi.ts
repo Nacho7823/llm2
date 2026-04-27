@@ -16,6 +16,7 @@ export function registerOpenAIApi(fastify: FastifyInstance): void {
       const targetModel = model || config.model;
 
       const internalMessages = convertToInternalMessages(messages);
+      const chatId = request.headers['x-chat-id'] as string | undefined;
 
       // --- Streaming Response ---
       if (stream) {
@@ -32,12 +33,30 @@ export function registerOpenAIApi(fastify: FastifyInstance): void {
         // Initial Role Chunk
         reply.raw.write(formatSSEChunk(id, created, targetModel, null, 'assistant'));
 
+        let fullText = '';
         await streamChat({ 
           messages: internalMessages, config, tools, toolChoice: tool_choice, onlyExternalTools
         }, (chunk) => {
+          fullText += chunk;
           reply.raw.write(formatSSEChunk(id, created, targetModel, chunk));
           if (reply.raw.flushHeaders) reply.raw.flushHeaders();
         });
+
+        // Sync to ChatService if chatId provided
+        if (chatId) {
+          const userMsg = internalMessages[internalMessages.length - 1];
+          const assistantMsg = {
+            id: crypto.randomUUID(),
+            role: 'assistant' as const,
+            content: fullText,
+            timestamp: Date.now()
+          };
+          
+          import('../services/ChatService.js').then(({ chatService }) => {
+            chatService.addMessage(chatId, userMsg);
+            chatService.addMessage(chatId, assistantMsg);
+          });
+        }
 
         reply.raw.write('data: [DONE]\n\n');
         reply.raw.end();
@@ -48,6 +67,22 @@ export function registerOpenAIApi(fastify: FastifyInstance): void {
       const text = await chat({ 
         messages: internalMessages, config, tools, toolChoice: tool_choice, onlyExternalTools
       });
+
+      // Sync to ChatService if chatId provided
+      if (chatId) {
+        const userMsg = internalMessages[internalMessages.length - 1];
+        const assistantMsg = {
+          id: crypto.randomUUID(),
+          role: 'assistant' as const,
+          content: text,
+          timestamp: Date.now()
+        };
+        
+        import('../services/ChatService.js').then(({ chatService }) => {
+          chatService.addMessage(chatId, userMsg);
+          chatService.addMessage(chatId, assistantMsg);
+        });
+      }
 
       return createChatResponse(targetModel, text);
 
@@ -60,9 +95,12 @@ export function registerOpenAIApi(fastify: FastifyInstance): void {
         } 
       });
     }
+
   };
 
   fastify.post('/api/openai/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, false));
   fastify.post('/api/openai/tools/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, false));
   fastify.post('/api/openai/external/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, true));
 }
+
+

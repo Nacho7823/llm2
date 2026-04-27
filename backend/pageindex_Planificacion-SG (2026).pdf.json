@@ -1,0 +1,51 @@
+{
+  "tree": {
+    "doc_name": "Planificacion-SG (2026).pdf",
+    "structure": [
+      {
+        "title": "Sistemas de Gestión – ISI – UTN-FRSF (2026) Docentes: Profesor Titular: Dr. Ing. Pablo Villarreal JTP: Dr. Juan Sarli Asignatura: Sistemas de Gestión",
+        "start_index": 1,
+        "end_index": 1,
+        "node_id": "0000",
+        "summary": "The partial document provides information about the course \"Sistemas de Gestión\" at UTN-FRSF (2026), including the teaching staff: Professor Titular Dr. Ing. Pablo Villarreal and JTP Dr. Juan Sarli."
+      },
+      {
+        "title": "Sistemas de Gestión – ISI – UTN-FRSF (2026) Objetivos del curso Adquirir conocimientos y habilidades para diseñar, desarrollar, evaluar, seleccionar e implementar: Tecnologías de la Información è Sistemas de Gestión Gestión de operaciones Gestión de cadenas de suministro Gestión de procesos de negocio Para dar soporte a la automatización y toma de decisiones en:",
+        "start_index": 2,
+        "end_index": 2,
+        "node_id": "0001",
+        "summary": "The partial document outlines the objectives of a course on \"Sistemas de Gestión\" at UTN-FRSF, focusing on acquiring knowledge and skills to design, develop, evaluate, select, and implement Information Technologies and Management Systems. It emphasizes areas such as operations management, supply chain management, and business process management to support automation and decision-making."
+      },
+      {
+        "title": "Sistemas de Gestión – ISI – UTN-FRSF (2026) Sistemas de Gestión UNIDADES 1. Introducción a los Sistemas de Gestión 2. Gestión de Procesos de Negocio 3. Gestión de Pronósticos de Demanda 4. Gestión de Inventarios 5. Planificación Jerárquica de la Producción 6. Planificación de los Requerimientos de Materiales 7. Planificación de la Distribución de productos 8. Programación (Scheduling) de la Producción 9. Gestión de la Cadena de suministro",
+        "start_index": 3,
+        "end_index": 3,
+        "node_id": "0002",
+        "summary": "The partial document outlines the main topics covered in a course on Management Systems at UTN-FRSF for 2026. The topics include an introduction to management systems, business process management, demand forecasting management, inventory management, hierarchical production planning, material requirements planning, product distribution planning, production scheduling, and supply chain management."
+      },
+      {
+        "title": "Sistemas de Gestión – ISI – UTN-FRSF (2026) Sistemas de Gestión Evaluación Aprobación directa (PROMOCION DIRECTA) Aprobar Parciales Prácticos con mínimo 70% c/u Parcial 1 (Unidades 3 a 5) Parcial 2 (Unidades 6 a 8) Aprobar Parcial Integrador (Teórico) Aprobar TPs con mínimo 70% Aprobación del cursado (REGULARIDAD) Aprobar Parciales Prácticos con mínimo 50% c/u Aprobar TPs con mínimo 50% RECUPERATORIO de un Parcial",
+        "start_index": 4,
+        "end_index": 4,
+        "node_id": "0003",
+        "summary": "The partial document outlines the evaluation and approval criteria for the \"Sistemas de Gestión\" course at UTN-FRSF for 2026. It details the requirements for direct promotion, including passing practical exams (Parcial 1 covering Units 3-5 and Parcial 2 covering Units 6-8) with a minimum of 70%, passing an integrative theoretical exam, and achieving at least 70% in practical assignments (TPs). For regular course approval, students must pass practical exams and TPs with a minimum of 50%. It also mentions the availability of a recovery exam for one partial exam."
+      },
+      {
+        "title": "Sistemas de Gestión – ISI – UTN-FRSF (2026) Sistemas de Gestión UNIDADES 1. Introducción de Sistemas de Gestión 2. Gestión de Procesos de Negocio TP: Modelado Conceptual de Procesos de Negocio 3. Gestión de Pronósticos de Demanda 4. Gestión de Inventarios 5. Planificación Jerárquica de la Producción PRIMER PARCIAL (Mediados de Mayo) 6. Planificación de los Requerimientos de Materiales 7. Planificación de la Distribución de productos 8. Programación (Scheduling) de la Producción SEGUNDO PARCIAL (Mediados de Junio) 9. Gestión de la Cadena de suministro TP Integrador Coloquios TP Integrador PARCIAL INTEGRADOR (último Viernes del cursado)",
+        "start_index": 5,
+        "end_index": 5,
+        "node_id": "0004",
+        "summary": "The partial document outlines the structure and main topics of a course on Management Systems at UTN-FRSF for 2026. It covers key areas such as Business Process Management, Demand Forecasting, Inventory Management, Hierarchical Production Planning, Material Requirements Planning, Product Distribution Planning, Production Scheduling, and Supply Chain Management. The course includes practical assignments (conceptual modeling and an integrative project), two midterm exams (in May and June), and a final integrative exam at the end of the course."
+      },
+      {
+        "title": "Sistemas de Gestión – ISI – UTN-FRSF (2026) Sistemas de Gestión Bibliografía Rusell & Taylor, Operations Management. Creating Value Along the Supply Chain, Seventh Edition, John Wiley & Sons, 2011 Tenth Edition, 2019, https://www.google.com.ar/books/edition/Operations_and_Supply_Chain_Management/xSz7DwAAQBAJ?hl=es&gbpv=1&dq=inauthor:%22Roberta+S.+Russell%22&printsec=frontcover F. Robert Jacobs, Richard B. Chase, Operations and Supply Chain Management, McGraw Hill, 2018 Marlon Dumas, Marcello La Rosa, Jan Mendling, Hajo A. Reijers. Fundamentals of Business Process Management (2nd Edition), Springer-Verlag Berlin Heidelberg, 2018 Weske, Mathias: Business Process Management: Concepts, Languages, Architectures. Springer-Verlag Berlin Heidelberg, 2012",
+        "start_index": 6,
+        "end_index": 6,
+        "node_id": "0005",
+        "summary": "The partial document outlines a bibliography for a course on Management Systems at UTN-FRSF (2026). It references key texts on operations management, supply chain management, and business process management, including works by Russell & Taylor, Jacobs & Chase, Marlon Dumas et al., and Mathias Weske, spanning editions from 2011 to 2019."
+      }
+    ]
+  },
+  "createdAt": "2026-04-27T19:07:36.829Z",
+  "sourcePath": "D:\\projects\\modlm\\app\\backend\\Planificacion-SG (2026).pdf"
+}
