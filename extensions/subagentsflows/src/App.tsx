@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import {
   ReactFlow,
   Background,
@@ -19,6 +19,8 @@ import { JoinNode } from './nodes/JoinNode'
 import { AnyJoinNode } from './nodes/AnyJoinNode'
 import { ConditionNode } from './nodes/ConditionNode'
 import { ConditionalAgentNode } from './nodes/ConditionalAgentNode'
+import { ChatInputNode } from './nodes/ChatInputNode'
+import { ChatOutputNode } from './nodes/ChatOutputNode'
 import { NodeSidebar } from './components/NodeSidebar'
 import { getInDegree, normalizeText } from './utils/flowUtils'
 import { FlowOrchestrator, type ExecutionStatus } from './utils/FlowOrchestrator'
@@ -36,6 +38,8 @@ export default function App() {
   const [currentFlow, setCurrentFlow] = useState('flow.json')
   const [isAddPopupOpen, setIsAddPopupOpen] = useState(false)
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+  const [isPaused, setIsPaused] = useState(false)
+  const orchestratorRef = useRef<FlowOrchestrator | null>(null)
 
   const nodeTypes = useMemo(() => ({
     agent: AgentNode,
@@ -43,7 +47,9 @@ export default function App() {
     join: JoinNode,
     anyJoin: AnyJoinNode,
     condition: ConditionNode,
-    conditionalAgent: ConditionalAgentNode
+    conditionalAgent: ConditionalAgentNode,
+    chatInput: ChatInputNode,
+    chatOutput: ChatOutputNode
   }), [])
 
   const callApi = useCallback(async (method: string, args: any) => {
@@ -59,7 +65,10 @@ export default function App() {
     try {
       const res = await callApi('filesystem.list', { path: '.' });
       if (res.result) {
-        const jsonFiles = (res.result as string[]).filter(f => f.endsWith('.json'));
+        const jsonFiles = (res.result as string[]).filter(f => 
+          f.endsWith('.json') && 
+          !['package.json', 'package-lock.json', 'tsconfig.json'].includes(f)
+        );
         setFlows(jsonFiles);
       }
     } catch (e) {
@@ -180,7 +189,9 @@ export default function App() {
       join: 'Join', 
       anyJoin: 'Any Join',
       condition: 'Condition',
-      conditionalAgent: 'Router Agent'
+      conditionalAgent: 'Router Agent',
+      chatInput: 'Chat Input',
+      chatOutput: 'Chat Output'
     }
     const newNode: Node = {
       id,
@@ -259,14 +270,38 @@ const runFlow = useCallback(async () => {
       }
     );
 
+    orchestratorRef.current = orchestrator;
+    setIsPaused(false);
+
     try {
       await orchestrator.execute();
     } catch (e) {
       console.error("Flow execution error:", e);
     } finally {
       setIsRunning(false);
+      setIsPaused(false);
+      orchestratorRef.current = null;
     }
   }, [nodes, edges, isRunning, callApi, setNodes]);
+
+  const togglePause = useCallback(() => {
+    if (!orchestratorRef.current) return;
+    if (isPaused) {
+      orchestratorRef.current.resume();
+      setIsPaused(false);
+    } else {
+      orchestratorRef.current.pause();
+      setIsPaused(true);
+    }
+  }, [isPaused]);
+
+  const stopFlow = useCallback(() => {
+    if (!orchestratorRef.current) return;
+    orchestratorRef.current.stop();
+    setIsRunning(false);
+    setIsPaused(false);
+    orchestratorRef.current = null;
+  }, []);
 
   const onNodeClick = (_: any, node: Node) => {
     setSelectedNodeId(node.id)
@@ -442,6 +477,13 @@ const runFlow = useCallback(async () => {
                 <button onClick={() => { addNode('condition'); setIsAddPopupOpen(false); }} className="popup-btn" style={{ color: '#f59e0b' }}>
                   Condition
                 </button>
+                <div style={{ height: '1px', backgroundColor: '#f1f5f9', margin: '4px 0' }} />
+                <button onClick={() => { addNode('chatInput'); setIsAddPopupOpen(false); }} className="popup-btn" style={{ color: '#3b82f6' }}>
+                  Chat Input
+                </button>
+                <button onClick={() => { addNode('chatOutput'); setIsAddPopupOpen(false); }} className="popup-btn" style={{ color: '#10b981' }}>
+                  Chat Output
+                </button>
               </div>
             )}
           </div>
@@ -451,17 +493,47 @@ const runFlow = useCallback(async () => {
             </svg>
             <span>Save Flow</span>
           </button>
-          <button 
-            onClick={runFlow} 
-            disabled={isRunning}
-            className={`action-btn run ${isRunning ? 'running' : ''}`}
-          >
-            <svg style={{ width: '18px', height: '18px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span>{isRunning ? 'Running...' : 'Run Flow'}</span>
-          </button>
+          {isRunning ? (
+            <div style={{ display: 'flex', gap: '8px' }}>
+              <button 
+                onClick={togglePause} 
+                className="action-btn pause"
+                style={{ backgroundColor: isPaused ? '#f59e0b' : '#94a3b8', color: '#ffffff' }}
+              >
+                {isPaused ? (
+                  <svg style={{ width: '18px', height: '18px' }} fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z" />
+                  </svg>
+                ) : (
+                  <svg style={{ width: '18px', height: '18px' }} fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                  </svg>
+                )}
+                <span>{isPaused ? 'Resume' : 'Pause'}</span>
+              </button>
+              <button 
+                onClick={stopFlow} 
+                className="action-btn stop"
+                style={{ backgroundColor: '#ef4444', color: '#ffffff' }}
+              >
+                <svg style={{ width: '18px', height: '18px' }} fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M6 6h12v12H6z" />
+                </svg>
+                <span>Stop</span>
+              </button>
+            </div>
+          ) : (
+            <button 
+              onClick={runFlow} 
+              className="action-btn run"
+            >
+              <svg style={{ width: '18px', height: '18px' }} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Run Flow</span>
+            </button>
+          )}
         </Panel>
       </ReactFlow>
       </div>

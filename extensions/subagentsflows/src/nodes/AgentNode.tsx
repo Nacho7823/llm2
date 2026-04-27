@@ -153,27 +153,6 @@ export function AgentNode({ data, selected }: NodeProps) {
           </div>
         )}
         
-        {data.output && (
-          <div 
-            className="custom-scrollbar"
-            style={{ 
-              marginTop: '4px',
-              padding: '10px',
-              backgroundColor: '#f1f5f9',
-              borderRadius: '10px',
-              border: '1px solid #e2e8f0',
-              fontSize: '11px',
-              color: '#1e293b',
-              maxHeight: '120px',
-              overflowY: 'auto',
-              lineHeight: '1.5',
-              whiteSpace: 'pre-wrap'
-            }}
-          >
-            <strong style={{ color: '#475569', fontSize: '9px', textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>Result</strong>
-            {data.output as string}
-          </div>
-        )}
       </div>
 
       <Handle 

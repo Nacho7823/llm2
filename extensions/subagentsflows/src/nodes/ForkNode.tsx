@@ -13,10 +13,11 @@ export function ForkNode({ data, selected }: NodeProps) {
 
   return (
     <div
+      className={status === 'running' ? 'pulse-animation' : ''}
       style={{
-        width: '100px',
-        minHeight: '36px',
-        borderRadius: '6px',
+        width: '120px',
+        minHeight: '40px',
+        borderRadius: '10px',
         border: selected ? `2px solid ${statusColor}` : `1px solid ${statusColor}44`,
         backgroundColor: '#ffffff',
         boxShadow: selected ? `0 0 0 4px ${statusColor}22, 0 4px 6px -1px rgba(0, 0, 0, 0.1)` : '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
@@ -25,6 +26,16 @@ export function ForkNode({ data, selected }: NodeProps) {
         overflow: 'hidden'
       }}
     >
+      <style>{`
+        @keyframes pulse {
+          0% { box-shadow: 0 0 0 0 ${statusColor}44; }
+          70% { box-shadow: 0 0 0 10px ${statusColor}00; }
+          100% { box-shadow: 0 0 0 0 ${statusColor}00; }
+        }
+        .pulse-animation {
+          animation: pulse 2s infinite;
+        }
+      `}</style>
       <style>{`
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       `}</style>

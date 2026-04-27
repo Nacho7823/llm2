@@ -32,6 +32,8 @@ export class FlowOrchestrator {
   private skippedNodes: Set<string>;
   private nodeOutputs: Map<string, string>;
   private executedCount: Map<string, number>;
+  private isPaused: boolean = false;
+  private isStopped: boolean = false;
 
   constructor(
     nodes: Node[],
@@ -50,6 +52,18 @@ export class FlowOrchestrator {
     this.executedCount = new Map();
   }
 
+  pause() {
+    this.isPaused = true;
+  }
+
+  resume() {
+    this.isPaused = false;
+  }
+
+  stop() {
+    this.isStopped = true;
+  }
+
   async execute(): Promise<void> {
     this.callbacks.onProgress("Initializing flow execution...");
     
@@ -64,13 +78,13 @@ export class FlowOrchestrator {
     });
 
     // Find start nodes
-    const startNodes = this.nodes.filter(n => n.type === 'input');
+    const startNodes = this.nodes.filter(n => n.type === 'input' || n.type === 'chatInput');
     let queue: string[] = startNodes.map(n => n.id);
 
     if (queue.length === 0) {
       const roots = this.nodes.filter(n => 
         (inDegree.get(n.id) || 0) === 0 || 
-        (n.data?.label && n.data.label.toLowerCase().includes('start'))
+        (n.data?.label && (n.data.label.toLowerCase().includes('start') || n.data.label.toLowerCase().includes('input')))
       );
       queue.push(...roots.map(n => n.id));
       this.callbacks.onProgress("Using fallback start detection");
@@ -97,7 +111,11 @@ export class FlowOrchestrator {
     this.callbacks.onProgress(`Starting execution. Queue: ${queue.join(', ')}`);
 
     // Main execution loop
-    while (queue.length > 0) {
+    while (queue.length > 0 && !this.isStopped) {
+      if (this.isPaused) {
+        await new Promise(r => setTimeout(r, 200));
+        continue;
+      }
       const nodeId = queue.shift()!;
       
       if (this.skippedNodes.has(nodeId)) {
@@ -150,6 +168,8 @@ export class FlowOrchestrator {
         output = result.output;
         routingDecision = result.routingDecision;
         rawResponse = result.rawResponse;
+      } else if (node.type === 'chatInput' || node.type === 'chatOutput') {
+        output = collectedInputs;
       } else {
         output = node.data.label || "";
       }
@@ -200,19 +220,21 @@ export class FlowOrchestrator {
       if (!childNode) continue;
 
       const hasExecuted = (this.executedCount.get(childId) || 0) > 0;
-      const allowLoops = !!childNode.data?.allowLoops;
+      const allowLoops = !!childNode.data?.allowLoops || childNode.type === 'anyJoin';
 
       if (hasExecuted && !allowLoops) {
-        this.callbacks.onProgress(`Skipping re-execution of node ${childId} (loops disabled)`);
+        this.callbacks.onProgress(`⏭️ Skipping re-execution of node ${childId} (loops disabled)`);
         continue;
       }
 
       if (childNode.type === 'anyJoin') {
         if (!queue.includes(childId)) {
+          this.callbacks.onProgress(`✅ Queuing AnyJoin: ${childId}`);
           queue.push(childId);
         }
-      } else if (currentCount === (inDegree.get(childId) || 0)) {
+      } else if (currentCount >= (inDegree.get(childId) || 0)) {
         if (!queue.includes(childId)) {
+          this.callbacks.onProgress(`✅ Queuing Node: ${childId} (${currentCount}/${inDegree.get(childId)})`);
           queue.push(childId);
         }
       }
@@ -245,12 +267,12 @@ export class FlowOrchestrator {
         }
       } else if (skipNode.type === 'join' || skipNode.type === 'anyJoin') {
         if (skipNode.type === 'anyJoin') {
-          if (currentCount === (inDegree.get(skipId) || 0)) {
+          if (currentCount >= (inDegree.get(skipId) || 0)) {
             if (!queue.includes(skipId)) {
               queue.push(skipId);
             }
           }
-        } else if (currentCount === (inDegree.get(skipId) || 0)) {
+        } else if (currentCount >= (inDegree.get(skipId) || 0)) {
           if (!queue.includes(skipId)) {
             queue.push(skipId);
           }

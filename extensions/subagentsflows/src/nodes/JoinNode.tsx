@@ -6,6 +6,7 @@ export function JoinNode({ data, selected }: NodeProps) {
 
   return (
     <div
+      className={status === 'running' ? 'pulse-animation' : ''}
       style={{
         width: '100px',
         minHeight: '36px',
@@ -18,6 +19,16 @@ export function JoinNode({ data, selected }: NodeProps) {
         overflow: 'hidden'
       }}
     >
+      <style>{`
+        @keyframes pulse {
+          0% { box-shadow: 0 0 0 0 ${statusColor}44; }
+          70% { box-shadow: 0 0 0 10px ${statusColor}00; }
+          100% { box-shadow: 0 0 0 0 ${statusColor}00; }
+        }
+        .pulse-animation {
+          animation: pulse 2s infinite;
+        }
+      `}</style>
       <div style={{
         display: 'flex',
         alignItems: 'center',

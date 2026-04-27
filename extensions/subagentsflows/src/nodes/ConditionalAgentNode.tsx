@@ -9,17 +9,30 @@ export function ConditionalAgentNode({ data, selected }: NodeProps) {
   const options = parseOptions(data.options);
 
   return (
-    <div style={{
-      width: '300px',
-      borderRadius: '16px',
-      border: selected ? `2px solid ${statusColor}` : `1px solid ${statusColor}44`,
-      backgroundColor: '#ffffff',
-      display: 'flex',
-      flexDirection: 'column',
-      boxShadow: selected ? `0 0 0 4px ${statusColor}22, 0 10px 15px -3px rgba(0, 0, 0, 0.1)` : '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-      transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-      position: 'relative'
-    }}>
+    <div 
+      className={status === 'running' ? 'pulse-animation' : ''}
+      style={{
+        width: '300px',
+        borderRadius: '16px',
+        border: selected ? `2px solid ${statusColor}` : `1px solid ${statusColor}44`,
+        backgroundColor: '#ffffff',
+        display: 'flex',
+        flexDirection: 'column',
+        boxShadow: selected ? `0 0 0 4px ${statusColor}22, 0 10px 15px -3px rgba(0, 0, 0, 0.1)` : '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+        position: 'relative'
+      }}
+    >
+      <style>{`
+        @keyframes pulse {
+          0% { box-shadow: 0 0 0 0 ${statusColor}44; }
+          70% { box-shadow: 0 0 0 10px ${statusColor}00; }
+          100% { box-shadow: 0 0 0 0 ${statusColor}00; }
+        }
+        .pulse-animation {
+          animation: pulse 2s infinite;
+        }
+      `}</style>
       {/* Header */}
       <div style={{ 
         display: 'flex', 
@@ -113,20 +126,6 @@ export function ConditionalAgentNode({ data, selected }: NodeProps) {
           </div>
         </div>
         
-        {data.lastDecision && (
-          <div style={{ 
-            marginTop: '4px', 
-            padding: '8px', 
-            backgroundColor: '#f1f5f9', 
-            borderRadius: '8px', 
-            border: '1px solid #e2e8f0', 
-            fontSize: '11px', 
-            color: '#1e293b' 
-          }}>
-            <strong style={{ color: '#be185d', fontSize: '9px', textTransform: 'uppercase', display: 'block', marginBottom: '2px' }}>Decision</strong>
-            {data.lastDecision as string}
-          </div>
-        )}
       </div>
 
       {/* Single Target Handle (Left) */}
