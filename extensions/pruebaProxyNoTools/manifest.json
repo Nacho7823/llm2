@@ -1,0 +1,14 @@
+{
+  "id": "pruebaProxyNoTools",
+  "name": "Prueba Proxy Chat no tools",
+  "version": "1.0.0",
+  "description": "A standalone chat interface using the extension proxy API",
+  "author": "modlm",
+  "enabled": true,
+  "ui": {
+    "route": "/extensions/pruebaProxyNoTools",
+    "title": "Proxy Chat no tools"
+  },
+  "entry": "index.html",
+  "apis": []
+}

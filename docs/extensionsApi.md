@@ -6,13 +6,10 @@ y exponen herramientas que el llm puede usar.
 
 ademas una herramienta puede mostrar una interfaz html
 
-Apis que se deben exponer para darle libertad a las extensiones:
+Apis expuestas para las extensiones:
 
-/filesystem
-/llmapi/v1 (proxy interno obsoleto/secundario)
-/api/openai/v1/chat/completions (Proxy compatible con el estándar OpenAI para integraciones y clientes genéricos)
-/bash
-/mcp (accesible vía el puente /api/extensions/:id/call con mcp.listTools y mcp.callTool)
+- **OpenAI Proxy**: `/api/openai/v1/chat/completions` (Estándar para chat y streaming).
+- **MCP Bridge**: `/api/extensions/:id/call` (Usa el módulo `mcp` para `listTools` y `callTool`).
 
 
 

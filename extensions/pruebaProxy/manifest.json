@@ -1,0 +1,16 @@
+{
+  "id": "pruebaProxy",
+  "name": "Prueba Proxy Chat",
+  "version": "1.0.0",
+  "description": "A standalone chat interface using the extension proxy API",
+  "author": "modlm",
+  "enabled": true,
+  "ui": {
+    "route": "/extensions/pruebaProxy",
+    "title": "Proxy Chat"
+  },
+  "entry": "index.html",
+  "apis": [
+    "mcp"
+  ]
+}

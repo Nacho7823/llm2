@@ -31,6 +31,7 @@ const extensions = new Map<string, Extension>();
 
 export function discoverExtensions(): Extension[] {
   try {
+    extensions.clear();
     if (!existsSync(EXTENSIONS_DIR)) {
       return [];
     }

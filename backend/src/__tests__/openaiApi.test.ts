@@ -9,9 +9,7 @@ vi.mock('../config.js', () => ({
   getConfig: vi.fn().mockReturnValue({ llm: { provider: 'openai', model: 'gpt-4o' } })
 }));
 
-const mockRegister = vi.fn();
-const mockGet = vi.fn((path, handler) => ({ method: 'GET', path, handler }));
-const mockPost = vi.fn((path, handler) => ({ method: 'POST', path, handler }));
+const mockPost = vi.fn();
 
 describe('OpenAI API Proxy Module', () => {
   let mockFastify: any;
@@ -19,50 +17,51 @@ describe('OpenAI API Proxy Module', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockFastify = {
-      get: mockGet,
-      post: mockPost,
-      register: mockRegister
+      post: mockPost
     };
   });
 
-  describe('registerOpenAIApi', () => {
-    it('should register openai chat completion route', async () => {
-      const { registerOpenAIApi } = await import('../apis/openaiApi.js');
+  it('should register all three OpenAI endpoints', async () => {
+    const { registerOpenAIApi } = await import('../apis/openaiApi.js');
+    registerOpenAIApi(mockFastify);
 
-      registerOpenAIApi(mockFastify);
+    expect(mockPost).toHaveBeenCalledWith('/api/openai/v1/chat/completions', expect.any(Function));
+    expect(mockPost).toHaveBeenCalledWith('/api/openai/tools/v1/chat/completions', expect.any(Function));
+    expect(mockPost).toHaveBeenCalledWith('/api/openai/external/v1/chat/completions', expect.any(Function));
+  });
 
-      expect(mockPost).toHaveBeenCalledWith('/api/openai/v1/chat/completions', expect.any(Function));
-    });
+  it('should pass onlyExternalTools=true to handler for external endpoint', async () => {
+    const { registerOpenAIApi } = await import('../apis/openaiApi.js');
+    const { chat } = await import('../llms/llm.js');
+    registerOpenAIApi(mockFastify);
 
-    it('should handle non-streaming chat completions', async () => {
-      const { registerOpenAIApi } = await import('../apis/openaiApi.js');
-      const { chat } = await import('../llms/llm.js');
+    // Get the handler for the external endpoint
+    const externalCall = mockPost.mock.calls.find(c => c[0] === '/api/openai/external/v1/chat/completions');
+    const handler = externalCall[1];
 
-      vi.mocked(chat).mockResolvedValue('Hello there!');
+    const reply = { status: vi.fn().mockReturnThis(), send: vi.fn() };
+    const request = { body: { messages: [{ role: 'user', content: 'Hi' }] } };
 
-      registerOpenAIApi(mockFastify);
+    await handler(request, reply);
 
-      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/openai/v1/chat/completions')[1];
-      
-      const reply = {
-        header: vi.fn(),
-        send: vi.fn(),
-        status: vi.fn()
-      };
+    // Check that chat was called with onlyExternalTools: true
+    expect(chat).toHaveBeenCalledWith(expect.objectContaining({
+      onlyExternalTools: true
+    }));
+  });
 
-      const request = {
-        body: {
-          model: 'gpt-3.5-turbo',
-          messages: [{ role: 'user', content: 'Hi' }]
-        }
-      };
+  it('should handle non-streaming response correctly', async () => {
+    const { registerOpenAIApi } = await import('../apis/openaiApi.js');
+    const { chat } = await import('../llms/llm.js');
+    vi.mocked(chat).mockResolvedValue('Mock Response');
 
-      const result = await handler(request, reply);
+    registerOpenAIApi(mockFastify);
+    const handler = mockPost.mock.calls[0][1];
 
-      expect(result).toHaveProperty('id');
-      expect(result).toHaveProperty('object', 'chat.completion');
-      expect(result).toHaveProperty('model', 'gpt-3.5-turbo');
-      expect(result.choices[0].message).toEqual({ role: 'assistant', content: 'Hello there!' });
-    });
+    const result = await handler({ body: { messages: [], model: 'test-model' } }, {});
+
+    expect(result.object).toBe('chat.completion');
+    expect(result.choices[0].message.content).toBe('Mock Response');
+    expect(result.model).toBe('test-model');
   });
 });

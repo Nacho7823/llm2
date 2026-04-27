@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Message, Chat } from 'shared/types';
 import type { AppConfig } from '../config.js';
 import { loadConfig, getConfig, updateConfigApp, getLLMConfig, getProviderConfig, updateProviderConfig, resetConfig } from '../config.js';
-import { registerLLMApi } from './llmApi.js';
+// import { registerLLMApi } from './llmApi.js';
 import { registerExtensionsApi } from './extensionsApi.js';
 import { registerMCPApi } from './mcpApi.js';
 import { registerOpenAIApi } from './openaiApi.js';
@@ -10,7 +10,7 @@ import { registerOpenAIApi } from './openaiApi.js';
 export const chats = new Map<string, Chat>();
 
 function registerApi(fastify: FastifyInstance): void {
-  registerLLMApi(fastify);
+  // registerLLMApi(fastify); // Deprecated in favor of OpenAI proxy
   registerExtensionsApi(fastify);
   registerMCPApi(fastify);
   registerOpenAIApi(fastify);

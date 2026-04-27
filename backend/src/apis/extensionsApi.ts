@@ -5,7 +5,6 @@ import { fileURLToPath } from 'url';
 import fs from 'fs/promises';
 import { exec } from 'child_process';
 import { promisify } from 'util';
-import { chat } from '../llms/llm.js';
 import {
   discoverExtensions,
   getExtensions,
@@ -35,6 +34,8 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
   });
 
   fastify.get('/api/extensions', async () => {
+    // Re-scan to find new extensions in dev
+    discoverExtensions();
     return { extensions: getExtensions() };
   });
 
@@ -111,12 +112,10 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
           return handleFilesystemCall(action, args);
         case 'bash':
           return handleBashCall(action, args);
-        case 'llm':
-          return handleLLMCall(action, args);
         case 'mcp':
           return handleMCPCall(action, args);
         default:
-          throw new Error(`Unknown API module: ${module}`);
+          throw new Error(`Unknown API module: ${module}. Note: 'llm' module is deprecated in favor of OpenAI proxy.`);
       }
     }
   );
@@ -159,21 +158,6 @@ async function handleBashCall(action: string, args: any) {
       return { result: { stdout, stderr } };
     default:
       throw new Error(`Unknown bash action: ${action}`);
-  }
-}
-
-async function handleLLMCall(action: string, args: any) {
-  switch (action) {
-    case 'chat':
-      // console.log('[ExtensionsAPI] Handling LLM chat call:', JSON.stringify(args, null, 2));
-      const response = await chat({
-        messages: args.messages,
-        config: args.config || {}
-      });
-      // console.log('[ExtensionsAPI] LLM Response type:', typeof response);
-      return { result: { text: response } };
-    default:
-      throw new Error(`Unknown LLM action: ${action}`);
   }
 }
 

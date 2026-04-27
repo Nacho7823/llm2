@@ -1,110 +1,71 @@
 import type { FastifyInstance } from 'fastify';
-import type { Message } from 'shared/types';
 import { chat, streamChat } from '../llms/llm.js';
 import { getConfig } from '../config.js';
-import { Readable } from 'stream';
+import { 
+  convertToInternalMessages, 
+  formatSSEChunk, 
+  createChatResponse 
+} from '../utils/openai.js';
 
-interface OpenAIChatRequest {
-  model: string;
-  messages: Array<{ role: string; content: string }>;
-  stream?: boolean;
-}
-
+/**
+ * Standard OpenAI-compatible Chat Completions API
+ */
 export function registerOpenAIApi(fastify: FastifyInstance): void {
-  fastify.post<{ Body: OpenAIChatRequest }>('/api/openai/v1/chat/completions', async (request, reply) => {
+  
+  const handleChatRequest = async (request: any, reply: any, onlyExternalTools: boolean = false) => {
     try {
-      const { model, messages, stream } = request.body;
-
-      // Convert OpenAI messages to internal Message format
-      const internalMessages: Message[] = messages.map(m => ({
-        id: crypto.randomUUID(),
-        role: m.role as 'system' | 'user' | 'assistant',
-        content: m.content,
-        timestamp: Date.now()
-      }));
-
-      // Use the current system LLM config instead of the requested model, 
-      // or optionally override the model if needed. Here we use the system default.
+      const { model, messages, stream, tools, tool_choice } = request.body;
       const config = getConfig().llm;
-      const created = Math.floor(Date.now() / 1000);
-      const id = `chatcmpl-${crypto.randomUUID()}`;
+      const targetModel = model || config.model;
 
+      const internalMessages = convertToInternalMessages(messages);
+
+      // --- Streaming Response ---
       if (stream) {
-        reply.header('Content-Type', 'text/event-stream');
-        reply.header('Cache-Control', 'no-cache');
-        reply.header('Connection', 'keep-alive');
-
-        const streamObj = new Readable({
-          read() {}
+        reply.raw.writeHead(200, {
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+          'Connection': 'keep-alive',
+          'Access-Control-Allow-Origin': '*'
         });
 
-        streamObj.push(`data: ${JSON.stringify({
-          id,
-          object: 'chat.completion.chunk',
-          created,
-          model: model || config.model,
-          choices: [{ index: 0, delta: { role: 'assistant', content: '' }, finish_reason: null }]
-        })}\n\n`);
+        const id = `chatcmpl-${crypto.randomUUID()}`;
+        const created = Math.floor(Date.now() / 1000);
 
-        streamChat({ messages: internalMessages, config }, (chunk) => {
-          streamObj.push(`data: ${JSON.stringify({
-            id,
-            object: 'chat.completion.chunk',
-            created,
-            model: model || config.model,
-            choices: [{ index: 0, delta: { content: chunk }, finish_reason: null }]
-          })}\n\n`);
-        }).then(() => {
-          streamObj.push(`data: ${JSON.stringify({
-            id,
-            object: 'chat.completion.chunk',
-            created,
-            model: model || config.model,
-            choices: [{ index: 0, delta: {}, finish_reason: 'stop' }]
-          })}\n\n`);
-          streamObj.push('data: [DONE]\n\n');
-          streamObj.push(null);
-        }).catch((err) => {
-          streamObj.push(`data: ${JSON.stringify({ error: err.message })}\n\n`);
-          streamObj.push(null);
+        // Initial Role Chunk
+        reply.raw.write(formatSSEChunk(id, created, targetModel, null, 'assistant'));
+
+        await streamChat({ 
+          messages: internalMessages, config, tools, toolChoice: tool_choice, onlyExternalTools
+        }, (chunk) => {
+          reply.raw.write(formatSSEChunk(id, created, targetModel, chunk));
+          if (reply.raw.flushHeaders) reply.raw.flushHeaders();
         });
 
-        return reply.send(streamObj);
+        reply.raw.write('data: [DONE]\n\n');
+        reply.raw.end();
+        return reply;
       }
 
-      // Non-streaming
-      const text = await chat({ messages: internalMessages, config });
+      // --- Normal Response ---
+      const text = await chat({ 
+        messages: internalMessages, config, tools, toolChoice: tool_choice, onlyExternalTools
+      });
 
-      return {
-        id,
-        object: 'chat.completion',
-        created,
-        model: model || config.model,
-        choices: [{
-          index: 0,
-          message: {
-            role: 'assistant',
-            content: text
-          },
-          finish_reason: 'stop'
-        }],
-        usage: {
-          prompt_tokens: 0,
-          completion_tokens: 0,
-          total_tokens: 0
-        }
-      };
+      return createChatResponse(targetModel, text);
+
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'OpenAI proxy request failed';
-      reply.status(400);
-      return {
-        error: {
-          message,
-          type: 'invalid_request_error',
-          param: null,
-          code: null
-        }
-      };
+      console.error('[OpenAI Proxy] Request Error:', error);
+      reply.status(500).send({ 
+        error: { 
+          message: error instanceof Error ? error.message : 'Internal Server Error',
+          type: 'server_error'
+        } 
+      });
     }
-  });
+  };
+
+  fastify.post('/api/openai/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, false));
+  fastify.post('/api/openai/tools/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, false));
+  fastify.post('/api/openai/external/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, true));
 }

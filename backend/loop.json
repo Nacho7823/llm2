@@ -1,0 +1,130 @@
+{
+  "flow": true,
+  "nodes": [
+    {
+      "id": "start-node",
+      "type": "input",
+      "position": {
+        "x": 250,
+        "y": 50
+      },
+      "data": {
+        "label": "Start Flow"
+      },
+      "measured": {
+        "width": 150,
+        "height": 38
+      },
+      "selected": false
+    },
+    {
+      "id": "agent-1777260694917",
+      "type": "agent",
+      "position": {
+        "x": 281.4166246953908,
+        "y": 197.18566001194532
+      },
+      "data": {
+        "label": "New Agent",
+        "role": "General Assistant",
+        "instructions": "",
+        "allowLoops": true
+      },
+      "measured": {
+        "width": 300,
+        "height": 132
+      },
+      "selected": false
+    },
+    {
+      "id": "anyJoin-1777260697352",
+      "type": "anyJoin",
+      "position": {
+        "x": 361.29180576620485,
+        "y": 114.43549126819627
+      },
+      "data": {
+        "label": "Any Join",
+        "allowLoops": true
+      },
+      "measured": {
+        "width": 100,
+        "height": 38
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "fork-1777260709859",
+      "type": "fork",
+      "position": {
+        "x": 634.046403441994,
+        "y": 241.20910954135206
+      },
+      "data": {
+        "label": "Fork",
+        "allowLoops": true
+      },
+      "measured": {
+        "width": 120,
+        "height": 40
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "chatOutput-1777260714639",
+      "type": "chatOutput",
+      "position": {
+        "x": 840.0899634051091,
+        "y": 283.81555556867056
+      },
+      "data": {
+        "label": "Chat Output",
+        "allowLoops": true
+      },
+      "measured": {
+        "width": 280,
+        "height": 102
+      },
+      "selected": false,
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "source": "start-node",
+      "target": "anyJoin-1777260697352",
+      "targetHandle": "a",
+      "animated": true,
+      "id": "xy-edge__start-node-anyJoin-1777260697352a"
+    },
+    {
+      "source": "anyJoin-1777260697352",
+      "target": "agent-1777260694917",
+      "animated": true,
+      "id": "xy-edge__anyJoin-1777260697352-agent-1777260694917"
+    },
+    {
+      "source": "agent-1777260694917",
+      "target": "fork-1777260709859",
+      "animated": true,
+      "id": "xy-edge__agent-1777260694917-fork-1777260709859"
+    },
+    {
+      "source": "fork-1777260709859",
+      "sourceHandle": "a",
+      "target": "anyJoin-1777260697352",
+      "targetHandle": "b",
+      "animated": true,
+      "id": "xy-edge__fork-1777260709859a-anyJoin-1777260697352b"
+    },
+    {
+      "source": "fork-1777260709859",
+      "sourceHandle": "b",
+      "target": "chatOutput-1777260714639",
+      "animated": true,
+      "id": "xy-edge__fork-1777260709859b-chatOutput-1777260714639"
+    }
+  ]
+}
