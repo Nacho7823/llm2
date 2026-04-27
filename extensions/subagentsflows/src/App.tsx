@@ -65,11 +65,23 @@ export default function App() {
     try {
       const res = await callApi('filesystem.list', { path: '.' });
       if (res.result) {
-        const jsonFiles = (res.result as string[]).filter(f => 
-          f.endsWith('.json') && 
-          !['package.json', 'package-lock.json', 'tsconfig.json'].includes(f)
-        );
-        setFlows(jsonFiles);
+        const allJsonFiles = (res.result as string[]).filter(f => f.endsWith('.json'));
+        
+        const validFlows: string[] = [];
+        for (const file of allJsonFiles) {
+          try {
+            const contentRes = await callApi('filesystem.read', { path: file });
+            if (contentRes.result) {
+              const data = JSON.parse(contentRes.result);
+              if (data.flow === true) {
+                validFlows.push(file);
+              }
+            }
+          } catch (e) {
+            console.warn(`Skipping unreadable/invalid flow: ${file}`);
+          }
+        }
+        setFlows(validFlows);
       }
     } catch (e) {
       console.error("Error listing flows:", e);
@@ -99,7 +111,7 @@ export default function App() {
     try {
       await callApi('filesystem.write', { 
         path: finalName, 
-        content: JSON.stringify({ nodes: initialNodes, edges: [] }, null, 2) 
+        content: JSON.stringify({ flow: true, nodes: initialNodes, edges: [] }, null, 2) 
       });
       await refreshFlows();
       await loadFlow(finalName);
@@ -214,7 +226,7 @@ export default function App() {
       const cleanNodes = nodes.map(n => ({ ...n, selected: false }));
       const res = await callApi('filesystem.write', { 
         path: currentFlow, 
-        content: JSON.stringify({ nodes: cleanNodes, edges }, null, 2) 
+        content: JSON.stringify({ flow: true, nodes: cleanNodes, edges }, null, 2) 
       });
       if (res.success) {
         alert('Workflow saved successfully!');
