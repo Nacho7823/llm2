@@ -8,7 +8,7 @@ interface NodeSidebarProps {
   node: Node | null;
   onUpdate: (id: string, data: any) => void;
   onClose: () => void;
-  onTestAgent?: (id: string, config: any) => Promise<string>;
+  onTestAgent?: (id: string, config: any, onChunk?: (chunk: string) => void) => Promise<string>;
 }
 
 export function NodeSidebar({ node, onUpdate, onClose, onTestAgent }: NodeSidebarProps) {
@@ -66,9 +66,11 @@ export function NodeSidebar({ node, onUpdate, onClose, onTestAgent }: NodeSideba
   const handleTest = async () => {
     if (!testPrompt.trim() || !onTestAgent) return;
     setIsTesting(true);
-    setTestResult(null);
+    setTestResult('');
     try {
-      const result = await onTestAgent(node.id, { prompt: testPrompt });
+      const result = await onTestAgent(node.id, { prompt: testPrompt }, (chunk) => {
+        setTestResult(chunk);
+      });
       setTestResult(result);
     } catch (err) {
       setTestResult('Error: Failed to execute test');

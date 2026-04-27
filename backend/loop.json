@@ -2,22 +2,6 @@
   "flow": true,
   "nodes": [
     {
-      "id": "start-node",
-      "type": "input",
-      "position": {
-        "x": 250,
-        "y": 50
-      },
-      "data": {
-        "label": "Start Flow"
-      },
-      "measured": {
-        "width": 150,
-        "height": 38
-      },
-      "selected": false
-    },
-    {
       "id": "agent-1777260694917",
       "type": "agent",
       "position": {
@@ -27,12 +11,16 @@
       "data": {
         "label": "New Agent",
         "role": "General Assistant",
-        "instructions": "",
-        "allowLoops": true
+        "instructions": "piensa y razona sobre la logica de lo que recives por entrada",
+        "allowLoops": true,
+        "status": "completed",
+        "output": "Great — I can run any of those flows. Pick one (or describe a custom flow) and I’ll propose concrete steps and start the first action. Quick help deciding:  \n\nFlows (one-line):\n- Project planning — goals, milestones, tasks, timeline, owners.  \n- Meeting agenda + notes — create agenda, capture minutes, assign actions.  \n- Research flow — gather sources, summarize, build an outline.  \n- Code review / debugging — upload code, run checks, propose fixes.  \n- Interview prep — mock interview, feedback, question bank.  \n- Onboarding checklist — tasks for new hires or projects, required docs.  \n- Writing flow — outline, draft, revise, finalize.  \n- File/system ops — list/read/edit files (tell me which files or paths).\n\nIf you pick one, tell me:\n- Goal or topic (e.g., project name, meeting subject, repo path, article topic).  \n- Any deadline or time constraints.  \n- Who’s involved (team members, roles) and what access I should have (file paths or repo).  \n- Preferred output format (checklist, timeline, agenda, draft, code patch).\n\nNot sure which to choose? Say “Recommend” and give me a one-sentence goal and I’ll suggest the best flow.\n\nWhich do you want to start?",
+        "lastDecision": null,
+        "rawResponse": null
       },
       "measured": {
         "width": 300,
-        "height": 132
+        "height": 153
       },
       "selected": false
     },
@@ -45,7 +33,11 @@
       },
       "data": {
         "label": "Any Join",
-        "allowLoops": true
+        "allowLoops": true,
+        "status": "completed",
+        "output": "Start Flow\n\n---\n\nSure — I’m ready. What flow would you like to start? Here are some common options you can pick from or modify:\n\n- Project planning (define goals, milestones, tasks, timeline)\n- Meeting agenda + notes (create agenda, capture actions, assign owners)\n- Research flow (collect sources, summarize, create outline)\n- Code review or debugging flow (upload code, run checks, propose fixes)\n- Interview prep (mock interview, feedback, question list)\n- Onboarding checklist (for new hires or new projects)\n- Writing flow (outline, draft, revise, finalize)\n- File/system operations (list or read files, edit content) — I can access files if you tell me which ones.\n\nOr describe a custom flow you want and I’ll propose steps and get started. Which do you want?",
+        "lastDecision": null,
+        "rawResponse": null
       },
       "measured": {
         "width": 100,
@@ -63,7 +55,11 @@
       },
       "data": {
         "label": "Fork",
-        "allowLoops": true
+        "allowLoops": true,
+        "status": "completed",
+        "output": "Sure — I’m ready. What flow would you like to start? Here are some common options you can pick from or modify:\n\n- Project planning (define goals, milestones, tasks, timeline)\n- Meeting agenda + notes (create agenda, capture actions, assign owners)\n- Research flow (collect sources, summarize, create outline)\n- Code review or debugging flow (upload code, run checks, propose fixes)\n- Interview prep (mock interview, feedback, question list)\n- Onboarding checklist (for new hires or new projects)\n- Writing flow (outline, draft, revise, finalize)\n- File/system operations (list or read files, edit content) — I can access files if you tell me which ones.\n\nOr describe a custom flow you want and I’ll propose steps and get started. Which do you want?",
+        "lastDecision": null,
+        "rawResponse": null
       },
       "measured": {
         "width": 120,
@@ -81,24 +77,38 @@
       },
       "data": {
         "label": "Chat Output",
-        "allowLoops": true
+        "allowLoops": true,
+        "status": "completed",
+        "output": "Sure — I’m ready. What flow would you like to start? Here are some common options you can pick from or modify:\n\n- Project planning (define goals, milestones, tasks, timeline)\n- Meeting agenda + notes (create agenda, capture actions, assign owners)\n- Research flow (collect sources, summarize, create outline)\n- Code review or debugging flow (upload code, run checks, propose fixes)\n- Interview prep (mock interview, feedback, question list)\n- Onboarding checklist (for new hires or new projects)\n- Writing flow (outline, draft, revise, finalize)\n- File/system operations (list or read files, edit content) — I can access files if you tell me which ones.\n\nOr describe a custom flow you want and I’ll propose steps and get started. Which do you want?",
+        "lastDecision": null,
+        "rawResponse": null
       },
       "measured": {
         "width": 280,
-        "height": 102
+        "height": 218
+      },
+      "selected": false,
+      "dragging": false
+    },
+    {
+      "id": "chatInput-1777260886125",
+      "type": "chatInput",
+      "position": {
+        "x": 153.93254002183176,
+        "y": 43.66270668928548
+      },
+      "data": {
+        "label": "la psicologia no es una ciencia exacta"
+      },
+      "measured": {
+        "width": 180,
+        "height": 74
       },
       "selected": false,
       "dragging": false
     }
   ],
   "edges": [
-    {
-      "source": "start-node",
-      "target": "anyJoin-1777260697352",
-      "targetHandle": "a",
-      "animated": true,
-      "id": "xy-edge__start-node-anyJoin-1777260697352a"
-    },
     {
       "source": "anyJoin-1777260697352",
       "target": "agent-1777260694917",
@@ -125,6 +135,13 @@
       "target": "chatOutput-1777260714639",
       "animated": true,
       "id": "xy-edge__fork-1777260709859b-chatOutput-1777260714639"
+    },
+    {
+      "source": "chatInput-1777260886125",
+      "target": "anyJoin-1777260697352",
+      "targetHandle": "a",
+      "animated": true,
+      "id": "xy-edge__chatInput-1777260886125-anyJoin-1777260697352a"
     }
   ]
 }

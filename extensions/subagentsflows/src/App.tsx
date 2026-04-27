@@ -331,7 +331,7 @@ const runFlow = useCallback(async () => {
     )
   }, [setNodes])
 
-  const handleTestAgent = async (id: string, config: any) => {
+  const handleTestAgent = async (id: string, config: any, onChunk?: (chunk: string) => void) => {
     const node = nodes.find(n => n.id === id);
     if (!node) return;
 
@@ -344,13 +344,47 @@ const runFlow = useCallback(async () => {
       const response = await fetch('/api/openai/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'default', messages })
+        body: JSON.stringify({ 
+          model: 'default', 
+          messages,
+          stream: !!onChunk
+        })
       });
-      const data = await response.json();
-      if (data.choices && data.choices[0] && data.choices[0].message) {
-        return data.choices[0].message.content;
+
+      if (!onChunk) {
+        const data = await response.json();
+        return data.choices?.[0]?.message?.content || "No response.";
       }
-      return "No response from agent.";
+
+      // Streaming mode
+      if (!response.body) throw new Error("No response body");
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let fullText = '';
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          const data = line.replace(/^data: /, '').trim();
+          if (data === '[DONE]') continue;
+          try {
+            const parsed = JSON.parse(data);
+            const content = parsed.choices?.[0]?.delta?.content || '';
+            if (content) {
+              fullText += content;
+              onChunk(fullText);
+            }
+          } catch (e) { /* partial chunk */ }
+        }
+      }
+      return fullText;
     } catch (e) {
       console.error("Test agent error:", e);
       return "Error: Failed to get response.";
