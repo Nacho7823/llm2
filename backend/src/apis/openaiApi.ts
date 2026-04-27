@@ -7,9 +7,6 @@ import {
   createChatResponse 
 } from '../utils/openai.js';
 
-/**
- * Standard OpenAI-compatible Chat Completions API
- */
 export function registerOpenAIApi(fastify: FastifyInstance): void {
   
   const handleChatRequest = async (request: any, reply: any, onlyExternalTools: boolean = false) => {

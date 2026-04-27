@@ -1,0 +1,17 @@
+{
+  "id": "rag",
+  "name": "LightRAG Manager",
+  "version": "1.0.0",
+  "description": "High-performance Knowledge Graph RAG using LightRAG. Manage documents and query your knowledge base.",
+  "author": "modlm",
+  "enabled": true,
+  "ui": {
+    "route": "/extensions/rag",
+    "title": "LightRAG"
+  },
+  "entry": "dist/index.html",
+  "apis": [
+    "mcp"
+  ],
+  "start": "node start.js"
+}

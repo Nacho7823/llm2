@@ -4,10 +4,14 @@ const API_BASE = '/api';
 
 export const llmService = {
   async chat(chatId: string, messages: Message[], config: LLMConfig, onChunk?: (chunk: string) => void): Promise<string> {
-    const response = await fetch(`${API_BASE}/llm/chat`, {
+    const response = await fetch(`${API_BASE}/openai/v1/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chatId, messages, config, stream: !!onChunk })
+      body: JSON.stringify({ 
+        model: config.model || 'default', 
+        messages: messages.map(m => ({ role: m.role, content: m.content })),
+        stream: !!onChunk 
+      })
     });
 
     if (!response.ok) {
@@ -46,7 +50,7 @@ export const llmService = {
     }
 
     const result = await response.json();
-    return result.message?.content || '';
+    return result.choices?.[0]?.message?.content || '';
   },
 
   async createChat(title?: string): Promise<Chat> {

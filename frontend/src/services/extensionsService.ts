@@ -62,5 +62,15 @@ export const extensionsService = {
     if (!response.ok) {
       throw new Error(`Reload extension error: ${response.statusText}`);
     }
+  },
+
+  async restart(id: string): Promise<void> {
+    const response = await fetch(`${API_BASE}/extensions/${id}/restart`, {
+      method: 'POST'
+    });
+
+    if (!response.ok) {
+      throw new Error(`Restart extension error: ${response.statusText}`);
+    }
   }
 };

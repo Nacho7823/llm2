@@ -13,7 +13,14 @@ const fastify = Fastify({ logger: true });
 await fastify.register(cors, { origin: true });
 
 loadConfig();
-discoverExtensions();
+const discovered = discoverExtensions();
+
+// Auto-start enabled extensions
+for (const ext of discovered) {
+  if (ext.enabled) {
+    import('./extensions/extensions.js').then(m => m.startExtension(ext.id)).catch(err => console.error(`[Extensions] Failed to start ${ext.id}:`, err));
+  }
+}
 
 registerApi(fastify);
 

@@ -67,17 +67,17 @@ export function ChatBox({ messages, isLoading, isStreaming, onSendMessage, disab
   };
 
   return (
-    <div class="flex flex-col h-full">
-      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+    <div className="flex flex-col h-full">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 && (
-          <div class="flex items-center justify-center h-full text-[var(--text)] opacity-50">
+          <div className="flex items-center justify-center h-full text-[var(--text)] opacity-50">
             <p>Send a message to start the conversation</p>
           </div>
         )}
         {messages.map((message) => (
           <div
             key={message.id}
-            class={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
           >
             <div
               className={`max-w-[75%] rounded-2xl px-4 py-3 shadow-sm ${
@@ -94,12 +94,12 @@ export function ChatBox({ messages, isLoading, isStreaming, onSendMessage, disab
           </div>
         ))}
         {(isLoading || isStreaming) && (
-          <div class="flex justify-start">
-            <div class={`rounded-2xl px-4 py-3 ${isStreaming ? 'bg-[var(--border)]' : 'bg-transparent'}`}>
-              <div class="flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span class="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce" style={{ animationDelay: '300ms' }} />
+          <div className="flex justify-start">
+            <div className={`rounded-2xl px-4 py-3 ${isStreaming ? 'bg-[var(--border)]' : 'bg-transparent'}`}>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce" style={{ animationDelay: '300ms' }} />
               </div>
             </div>
           </div>
@@ -125,7 +125,7 @@ export function ChatBox({ messages, isLoading, isStreaming, onSendMessage, disab
             className="p-3 bg-[var(--accent)] text-white rounded-xl hover:bg-[var(--accent-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm flex items-center justify-center shrink-0"
           >
             <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
           </button>
         </div>

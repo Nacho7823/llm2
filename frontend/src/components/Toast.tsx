@@ -4,20 +4,20 @@ export function ToastContainer() {
   const { toasts, removeToast } = useToastStore();
 
   return (
-    <div class="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
+    <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2">
       {toasts.map((toast) => (
         <div
           key={toast.id}
-          class={`px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px] animate-slide-in ${
-            toast.type === 'error' ? 'bg-red-500 text-white' :
-            toast.type === 'success' ? 'bg-green-500 text-white' :
-            'bg-gray-800 text-white'
+          className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm animate-in slide-in-from-right transition-all duration-300 ${
+            toast.type === 'success' ? 'bg-green-500/10 border-green-500/20 text-green-500' :
+            toast.type === 'error' ? 'bg-red-500/10 border-red-500/20 text-red-500' :
+            'bg-blue-500/10 border-blue-500/20 text-blue-500'
           }`}
         >
-          <span class="flex-1">{toast.message}</span>
+          <span className="flex-1">{toast.message}</span>
           <button
             onClick={() => removeToast(toast.id)}
-            class="opacity-70 hover:opacity-100 text-lg leading-none"
+            className="opacity-70 hover:opacity-100 text-lg leading-none"
           >
             ×
           </button>

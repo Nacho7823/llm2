@@ -1,0 +1,637 @@
+2026-04-27 01:24:14,701 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 01:24:15,270 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-3-large embedding_dim=1536 max_token_size=8192
+2026-04-27 01:24:15,270 - lightrag - INFO - Send embedding dimension: False by env var (dimensions=1536, has_param=True, binding=openai)
+2026-04-27 01:24:15,271 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 01:24:15,271 - lightrag - INFO - Reranking is disabled
+2026-04-27 01:24:15,783 - lightrag - INFO - [] Loaded graph from D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml with 0 nodes, 0 edges
+2026-04-27 01:24:15,894 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-27 01:24:15,947 - uvicorn.error - INFO - Started server process [21344]
+2026-04-27 01:24:15,948 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-27 01:24:15,951 - lightrag - INFO - [] Process 21344 KV load full_docs with 1 records
+2026-04-27 01:24:15,951 - lightrag - INFO - [] Process 21344 KV load text_chunks with 0 records
+2026-04-27 01:24:15,951 - lightrag - INFO - [] Process 21344 KV load full_entities with 0 records
+2026-04-27 01:24:15,951 - lightrag - INFO - [] Process 21344 KV load full_relations with 0 records
+2026-04-27 01:24:15,951 - lightrag - INFO - [] Process 21344 KV load entity_chunks with 0 records
+2026-04-27 01:24:15,951 - lightrag - INFO - [] Process 21344 KV load relation_chunks with 0 records
+2026-04-27 01:24:15,953 - lightrag - INFO - [] Process 21344 KV load llm_response_cache with 0 records
+2026-04-27 01:24:15,953 - lightrag - INFO - [] Process 21344 doc status load doc_status with 1 records
+2026-04-27 01:24:15,954 - uvicorn.error - INFO - Application startup complete.
+2026-04-27 01:24:15,955 - uvicorn.error - ERROR - [Errno 10048] error while attempting to bind on address ('127.0.0.1', 9621): solo se permite un uso de cada dirección de socket (protocolo/dirección de red/puerto)
+2026-04-27 01:24:15,955 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-04-27 01:24:15,955 - lightrag - INFO - Successfully finalized 12 storages
+2026-04-27 01:24:15,956 - uvicorn.error - INFO - Application shutdown complete.
+2026-04-27 01:24:18,527 - uvicorn.access - INFO - 127.0.0.1:60924 - "OPTIONS /documents/paginated HTTP/1.1" 200
+2026-04-27 01:24:28,383 - uvicorn.access - INFO - 127.0.0.1:62830 - "POST /documents/text HTTP/1.1" 200
+2026-04-27 01:24:47,774 - uvicorn.access - INFO - 127.0.0.1:59302 - "POST /documents/text HTTP/1.1" 200
+2026-04-27 01:24:51,398 - uvicorn.access - INFO - 127.0.0.1:59302 - "DELETE /documents/delete_document HTTP/1.1" 200
+2026-04-27 01:24:51,401 - lightrag - INFO - Deleting document 1/1: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:24:51,402 - lightrag - INFO - Starting deletion process for document doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:24:51,404 - lightrag - INFO - Deleting doc-c978652342e21edbe9aa50db0b5937f0 unknown_source(previous status: FAILED)
+2026-04-27 01:24:51,404 - lightrag - INFO - No LLM cache entries found for document doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:24:51,406 - lightrag - INFO - Found 0 affected entities
+2026-04-27 01:24:51,407 - lightrag - INFO - Found 0 affected relations
+2026-04-27 01:24:51,410 - lightrag - INFO - Successfully deleted 7 chunks from storage
+2026-04-27 01:24:51,428 - lightrag - INFO - [] Writing graph with 0 nodes, 0 edges
+2026-04-27 01:24:51,432 - lightrag - INFO - In memory DB persist to disk
+2026-04-27 01:24:51,445 - lightrag - INFO - [] Writing graph with 0 nodes, 0 edges
+2026-04-27 01:24:51,449 - lightrag - INFO - In memory DB persist to disk
+2026-04-27 01:24:51,452 - lightrag - INFO - Document deleted 1/1: doc-c978652342e21edbe9aa50db0b5937f0[unknown_source]
+2026-04-27 01:24:56,458 - uvicorn.access - INFO - 127.0.0.1:59302 - "POST /documents/text HTTP/1.1" 200
+2026-04-27 01:24:56,478 - lightrag - INFO - Processing 1 document(s)
+2026-04-27 01:24:56,481 - lightrag - INFO - Extracting stage 1/1: unknown_source
+2026-04-27 01:24:56,488 - lightrag - INFO - Processing d-id: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:24:56,639 - lightrag - ERROR - Embedding func: Error in decorated function for task 2796680830144_17382.578: Error code: 404 - {'message': 'Route POST:/api/openai/v1/embeddings not found', 'error': 'Not Found', 'statusCode': 404}
+2026-04-27 01:24:56,655 - lightrag - ERROR - Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2040, in process_document
+    await asyncio.gather(*first_stage_tasks)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\kg\nano_vector_db_impl.py", line 124, in upsert
+    embeddings_list = await asyncio.gather(*embedding_tasks)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 513, in __call__
+    result = await self.func(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 1043, in wait_func
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 747, in worker
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\tasks.py", line 489, in wait_for
+    return fut.result()
+           ^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\api\lightrag_server.py", line 872, in optimized_embedding_function
+    return await actual_func(**kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 193, in async_wrapped
+    return await copy(fn, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 112, in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 157, in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\_utils.py", line 111, in inner
+    return call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\__init__.py", line 393, in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 116, in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\llm\openai.py", line 854, in openai_embed
+    response = await openai_async_client.embeddings.create(**api_params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\openai\resources\embeddings.py", line 259, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\openai\_base_client.py", line 1913, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\openai\_base_client.py", line 1698, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.NotFoundError: Error code: 404 - {'message': 'Route POST:/api/openai/v1/embeddings not found', 'error': 'Not Found', 'statusCode': 404}
+
+2026-04-27 01:24:56,657 - lightrag - ERROR - Failed to extract document 1/1: unknown_source
+2026-04-27 01:24:56,669 - lightrag - INFO - Enqueued document processing pipeline stopped
+2026-04-27 01:26:09,355 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 01:26:10,164 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-3-large embedding_dim=1536 max_token_size=8192
+2026-04-27 01:26:10,165 - lightrag - INFO - Send embedding dimension: False by env var (dimensions=1536, has_param=True, binding=openai)
+2026-04-27 01:26:10,165 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 01:26:10,165 - lightrag - INFO - Reranking is disabled
+2026-04-27 01:26:10,668 - lightrag - INFO - [] Loaded graph from D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml with 0 nodes, 0 edges
+2026-04-27 01:26:10,816 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-27 01:26:10,889 - uvicorn.error - INFO - Started server process [11556]
+2026-04-27 01:26:10,890 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-27 01:26:10,893 - lightrag - INFO - [] Process 11556 KV load full_docs with 1 records
+2026-04-27 01:26:10,893 - lightrag - INFO - [] Process 11556 KV load text_chunks with 0 records
+2026-04-27 01:26:10,895 - lightrag - INFO - [] Process 11556 KV load full_entities with 0 records
+2026-04-27 01:26:10,896 - lightrag - INFO - [] Process 11556 KV load full_relations with 0 records
+2026-04-27 01:26:10,896 - lightrag - INFO - [] Process 11556 KV load entity_chunks with 0 records
+2026-04-27 01:26:10,897 - lightrag - INFO - [] Process 11556 KV load relation_chunks with 0 records
+2026-04-27 01:26:10,899 - lightrag - INFO - [] Process 11556 KV load llm_response_cache with 0 records
+2026-04-27 01:26:10,899 - lightrag - INFO - [] Process 11556 doc status load doc_status with 1 records
+2026-04-27 01:26:10,901 - uvicorn.error - INFO - Application startup complete.
+2026-04-27 01:26:10,902 - uvicorn.error - ERROR - [Errno 10048] error while attempting to bind on address ('127.0.0.1', 9621): solo se permite un uso de cada dirección de socket (protocolo/dirección de red/puerto)
+2026-04-27 01:26:10,903 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-04-27 01:26:10,903 - lightrag - INFO - Successfully finalized 12 storages
+2026-04-27 01:26:10,903 - uvicorn.error - INFO - Application shutdown complete.
+2026-04-27 01:27:59,327 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 01:28:00,026 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=1536 max_token_size=8192
+2026-04-27 01:28:00,027 - lightrag - INFO - Send embedding dimension: False by env var (dimensions=1536, has_param=True, binding=openai)
+2026-04-27 01:28:00,027 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 01:28:00,027 - lightrag - INFO - Reranking is disabled
+2026-04-27 01:28:00,553 - lightrag - INFO - [] Loaded graph from D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml with 0 nodes, 0 edges
+2026-04-27 01:28:00,669 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-27 01:28:00,796 - uvicorn.error - INFO - Started server process [18828]
+2026-04-27 01:28:00,797 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-27 01:28:00,800 - lightrag - INFO - [] Process 18828 KV load full_docs with 1 records
+2026-04-27 01:28:00,801 - lightrag - INFO - [] Process 18828 KV load text_chunks with 0 records
+2026-04-27 01:28:00,801 - lightrag - INFO - [] Process 18828 KV load full_entities with 0 records
+2026-04-27 01:28:00,803 - lightrag - INFO - [] Process 18828 KV load full_relations with 0 records
+2026-04-27 01:28:00,804 - lightrag - INFO - [] Process 18828 KV load entity_chunks with 0 records
+2026-04-27 01:28:00,804 - lightrag - INFO - [] Process 18828 KV load relation_chunks with 0 records
+2026-04-27 01:28:00,804 - lightrag - INFO - [] Process 18828 KV load llm_response_cache with 0 records
+2026-04-27 01:28:00,804 - lightrag - INFO - [] Process 18828 doc status load doc_status with 1 records
+2026-04-27 01:28:00,807 - uvicorn.error - INFO - Application startup complete.
+2026-04-27 01:28:00,808 - uvicorn.error - ERROR - [Errno 10048] error while attempting to bind on address ('127.0.0.1', 9621): solo se permite un uso de cada dirección de socket (protocolo/dirección de red/puerto)
+2026-04-27 01:28:00,808 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-04-27 01:28:00,809 - lightrag - INFO - Successfully finalized 12 storages
+2026-04-27 01:28:00,810 - uvicorn.error - INFO - Application shutdown complete.
+2026-04-27 01:29:05,551 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 01:29:06,191 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=1536 max_token_size=8192
+2026-04-27 01:29:06,195 - lightrag - INFO - Send embedding dimension: False by env var (dimensions=1536, has_param=True, binding=openai)
+2026-04-27 01:29:06,196 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 01:29:06,196 - lightrag - INFO - Reranking is disabled
+2026-04-27 01:29:06,729 - lightrag - INFO - [] Loaded graph from D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml with 0 nodes, 0 edges
+2026-04-27 01:29:06,849 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-27 01:29:06,911 - uvicorn.error - INFO - Started server process [3252]
+2026-04-27 01:29:06,911 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-27 01:29:06,914 - lightrag - INFO - [] Process 3252 KV load full_docs with 1 records
+2026-04-27 01:29:06,915 - lightrag - INFO - [] Process 3252 KV load text_chunks with 0 records
+2026-04-27 01:29:06,915 - lightrag - INFO - [] Process 3252 KV load full_entities with 0 records
+2026-04-27 01:29:06,916 - lightrag - INFO - [] Process 3252 KV load full_relations with 0 records
+2026-04-27 01:29:06,916 - lightrag - INFO - [] Process 3252 KV load entity_chunks with 0 records
+2026-04-27 01:29:06,917 - lightrag - INFO - [] Process 3252 KV load relation_chunks with 0 records
+2026-04-27 01:29:06,917 - lightrag - INFO - [] Process 3252 KV load llm_response_cache with 0 records
+2026-04-27 01:29:06,918 - lightrag - INFO - [] Process 3252 doc status load doc_status with 1 records
+2026-04-27 01:29:06,918 - uvicorn.error - INFO - Application startup complete.
+2026-04-27 01:29:06,919 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-27 01:29:24,125 - uvicorn.access - INFO - 127.0.0.1:60314 - "DELETE /documents/delete_document HTTP/1.1" 200
+2026-04-27 01:29:24,125 - lightrag - INFO - Deleting document 1/1: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:29:24,132 - lightrag - INFO - Starting deletion process for document doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:29:24,134 - lightrag - INFO - Deleting doc-c978652342e21edbe9aa50db0b5937f0 unknown_source(previous status: FAILED)
+2026-04-27 01:29:24,138 - lightrag - INFO - No LLM cache entries found for document doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:29:24,140 - lightrag - INFO - Found 0 affected entities
+2026-04-27 01:29:24,143 - lightrag - INFO - Found 0 affected relations
+2026-04-27 01:29:24,147 - lightrag - INFO - Successfully deleted 7 chunks from storage
+2026-04-27 01:29:24,170 - lightrag - INFO - [] Writing graph with 0 nodes, 0 edges
+2026-04-27 01:29:24,225 - lightrag - INFO - In memory DB persist to disk
+2026-04-27 01:29:24,239 - lightrag - INFO - [] Writing graph with 0 nodes, 0 edges
+2026-04-27 01:29:24,246 - lightrag - INFO - In memory DB persist to disk
+2026-04-27 01:29:24,249 - lightrag - INFO - Document deleted 1/1: doc-c978652342e21edbe9aa50db0b5937f0[unknown_source]
+2026-04-27 01:29:33,184 - uvicorn.access - INFO - 127.0.0.1:60314 - "POST /documents/text HTTP/1.1" 200
+2026-04-27 01:29:33,195 - lightrag - INFO - Processing 1 document(s)
+2026-04-27 01:29:33,199 - lightrag - INFO - Extracting stage 1/1: unknown_source
+2026-04-27 01:29:33,200 - lightrag - INFO - Processing d-id: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:29:33,275 - lightrag - INFO - Embedding func: 8 new workers initialized (Timeouts: Func: 30s, Worker: 60s, Health Check: 75s)
+2026-04-27 01:29:36,525 - lightrag - ERROR - Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2040, in process_document
+    await asyncio.gather(*first_stage_tasks)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\kg\nano_vector_db_impl.py", line 124, in upsert
+    embeddings_list = await asyncio.gather(*embedding_tasks)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 521, in __call__
+    raise ValueError(
+ValueError: Embedding dimension mismatch detected: total elements (5376) cannot be evenly divided by expected dimension (1536). 
+
+2026-04-27 01:29:36,526 - lightrag - ERROR - Failed to extract document 1/1: unknown_source
+2026-04-27 01:29:36,528 - lightrag - INFO - Enqueued document processing pipeline stopped
+2026-04-27 01:30:05,469 - uvicorn.access - INFO - 127.0.0.1:55454 - "OPTIONS /documents/delete_document HTTP/1.1" 200
+2026-04-27 01:30:05,517 - uvicorn.access - INFO - 127.0.0.1:55454 - "DELETE /documents/delete_document HTTP/1.1" 200
+2026-04-27 01:30:05,525 - lightrag - INFO - Deleting document 1/1: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:30:05,531 - lightrag - INFO - Starting deletion process for document doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:30:05,545 - lightrag - INFO - Deleting doc-c978652342e21edbe9aa50db0b5937f0 unknown_source(previous status: FAILED)
+2026-04-27 01:30:05,549 - lightrag - INFO - No LLM cache entries found for document doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:30:05,552 - lightrag - INFO - Found 0 affected entities
+2026-04-27 01:30:05,554 - lightrag - INFO - Found 0 affected relations
+2026-04-27 01:30:05,560 - lightrag - INFO - Successfully deleted 7 chunks from storage
+2026-04-27 01:30:05,581 - lightrag - INFO - [] Writing graph with 0 nodes, 0 edges
+2026-04-27 01:30:05,588 - lightrag - INFO - In memory DB persist to disk
+2026-04-27 01:30:05,627 - lightrag - INFO - [] Writing graph with 0 nodes, 0 edges
+2026-04-27 01:30:05,643 - lightrag - INFO - In memory DB persist to disk
+2026-04-27 01:30:05,649 - lightrag - INFO - Document deleted 1/1: doc-c978652342e21edbe9aa50db0b5937f0[unknown_source]
+2026-04-27 01:30:14,390 - uvicorn.access - INFO - 127.0.0.1:55454 - "POST /documents/text HTTP/1.1" 200
+2026-04-27 01:30:14,417 - lightrag - INFO - Processing 1 document(s)
+2026-04-27 01:30:14,422 - lightrag - INFO - Extracting stage 1/1: unknown_source
+2026-04-27 01:30:14,427 - lightrag - INFO - Processing d-id: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:30:15,397 - lightrag - ERROR - Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2040, in process_document
+    await asyncio.gather(*first_stage_tasks)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\kg\nano_vector_db_impl.py", line 124, in upsert
+    embeddings_list = await asyncio.gather(*embedding_tasks)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 521, in __call__
+    raise ValueError(
+ValueError: Embedding dimension mismatch detected: total elements (5376) cannot be evenly divided by expected dimension (1536). 
+
+2026-04-27 01:30:15,401 - lightrag - ERROR - Failed to extract document 1/1: unknown_source
+2026-04-27 01:30:15,408 - lightrag - INFO - Enqueued document processing pipeline stopped
+2026-04-27 01:41:36,175 - uvicorn.access - INFO - 127.0.0.1:50269 - "OPTIONS /documents/paginated HTTP/1.1" 200
+2026-04-27 01:43:07,811 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 01:43:08,505 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=1536 max_token_size=8192
+2026-04-27 01:43:08,506 - lightrag - INFO - Send embedding dimension: False by env var (dimensions=1536, has_param=True, binding=openai)
+2026-04-27 01:43:08,506 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 01:43:08,507 - lightrag - INFO - Reranking is disabled
+2026-04-27 01:43:09,125 - lightrag - INFO - [] Loaded graph from D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml with 0 nodes, 0 edges
+2026-04-27 01:43:09,234 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-27 01:43:09,288 - uvicorn.error - INFO - Started server process [19392]
+2026-04-27 01:43:09,289 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-27 01:43:09,290 - lightrag - INFO - [] Process 19392 KV load full_docs with 1 records
+2026-04-27 01:43:09,290 - lightrag - INFO - [] Process 19392 KV load text_chunks with 0 records
+2026-04-27 01:43:09,292 - lightrag - INFO - [] Process 19392 KV load full_entities with 0 records
+2026-04-27 01:43:09,292 - lightrag - INFO - [] Process 19392 KV load full_relations with 0 records
+2026-04-27 01:43:09,292 - lightrag - INFO - [] Process 19392 KV load entity_chunks with 0 records
+2026-04-27 01:43:09,292 - lightrag - INFO - [] Process 19392 KV load relation_chunks with 0 records
+2026-04-27 01:43:09,292 - lightrag - INFO - [] Process 19392 KV load llm_response_cache with 0 records
+2026-04-27 01:43:09,292 - lightrag - INFO - [] Process 19392 doc status load doc_status with 1 records
+2026-04-27 01:43:09,292 - uvicorn.error - INFO - Application startup complete.
+2026-04-27 01:43:09,296 - uvicorn.error - ERROR - [Errno 10048] error while attempting to bind on address ('127.0.0.1', 9621): solo se permite un uso de cada dirección de socket (protocolo/dirección de red/puerto)
+2026-04-27 01:43:09,296 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-04-27 01:43:09,296 - lightrag - INFO - Successfully finalized 12 storages
+2026-04-27 01:43:09,296 - uvicorn.error - INFO - Application shutdown complete.
+2026-04-27 01:43:16,398 - uvicorn.access - INFO - 127.0.0.1:56737 - "OPTIONS /documents/text HTTP/1.1" 200
+2026-04-27 01:43:16,407 - uvicorn.access - INFO - 127.0.0.1:56737 - "POST /documents/text HTTP/1.1" 200
+2026-04-27 01:43:20,411 - uvicorn.access - INFO - 127.0.0.1:56737 - "OPTIONS /documents/delete_document HTTP/1.1" 200
+2026-04-27 01:43:20,421 - uvicorn.access - INFO - 127.0.0.1:56737 - "DELETE /documents/delete_document HTTP/1.1" 200
+2026-04-27 01:43:20,434 - lightrag - INFO - Deleting document 1/1: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:43:20,438 - lightrag - INFO - Starting deletion process for document doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:43:20,441 - lightrag - INFO - Deleting doc-c978652342e21edbe9aa50db0b5937f0 unknown_source(previous status: FAILED)
+2026-04-27 01:43:20,444 - lightrag - INFO - No LLM cache entries found for document doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:43:20,451 - lightrag - INFO - Found 0 affected entities
+2026-04-27 01:43:20,453 - lightrag - INFO - Found 0 affected relations
+2026-04-27 01:43:20,462 - lightrag - INFO - Successfully deleted 7 chunks from storage
+2026-04-27 01:43:20,492 - lightrag - INFO - [] Writing graph with 0 nodes, 0 edges
+2026-04-27 01:43:20,501 - lightrag - INFO - In memory DB persist to disk
+2026-04-27 01:43:20,546 - lightrag - INFO - [] Writing graph with 0 nodes, 0 edges
+2026-04-27 01:43:20,549 - lightrag - INFO - In memory DB persist to disk
+2026-04-27 01:43:20,551 - lightrag - INFO - Document deleted 1/1: doc-c978652342e21edbe9aa50db0b5937f0[unknown_source]
+2026-04-27 01:43:32,434 - uvicorn.access - INFO - 127.0.0.1:56737 - "POST /documents/text HTTP/1.1" 200
+2026-04-27 01:43:32,437 - lightrag - INFO - Processing 1 document(s)
+2026-04-27 01:43:32,437 - lightrag - INFO - Extracting stage 1/1: unknown_source
+2026-04-27 01:43:32,437 - lightrag - INFO - Processing d-id: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:43:33,689 - lightrag - ERROR - Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2040, in process_document
+    await asyncio.gather(*first_stage_tasks)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\kg\nano_vector_db_impl.py", line 124, in upsert
+    embeddings_list = await asyncio.gather(*embedding_tasks)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 521, in __call__
+    raise ValueError(
+ValueError: Embedding dimension mismatch detected: total elements (5376) cannot be evenly divided by expected dimension (1536). 
+
+2026-04-27 01:43:33,689 - lightrag - ERROR - Failed to extract document 1/1: unknown_source
+2026-04-27 01:43:33,691 - lightrag - INFO - Enqueued document processing pipeline stopped
+2026-04-27 01:45:16,475 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 01:45:17,127 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=1536 max_token_size=8192
+2026-04-27 01:45:17,127 - lightrag - INFO - Send embedding dimension: False by env var (dimensions=1536, has_param=True, binding=openai)
+2026-04-27 01:45:17,129 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 01:45:17,129 - lightrag - INFO - Reranking is disabled
+2026-04-27 01:45:17,608 - lightrag - INFO - [] Loaded graph from D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml with 0 nodes, 0 edges
+2026-04-27 01:45:17,715 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-27 01:45:17,790 - uvicorn.error - INFO - Started server process [21472]
+2026-04-27 01:45:17,791 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-27 01:45:17,794 - lightrag - INFO - [] Process 21472 KV load full_docs with 1 records
+2026-04-27 01:45:17,795 - lightrag - INFO - [] Process 21472 KV load text_chunks with 0 records
+2026-04-27 01:45:17,796 - lightrag - INFO - [] Process 21472 KV load full_entities with 0 records
+2026-04-27 01:45:17,797 - lightrag - INFO - [] Process 21472 KV load full_relations with 0 records
+2026-04-27 01:45:17,798 - lightrag - INFO - [] Process 21472 KV load entity_chunks with 0 records
+2026-04-27 01:45:17,799 - lightrag - INFO - [] Process 21472 KV load relation_chunks with 0 records
+2026-04-27 01:45:17,799 - lightrag - INFO - [] Process 21472 KV load llm_response_cache with 0 records
+2026-04-27 01:45:17,800 - lightrag - INFO - [] Process 21472 doc status load doc_status with 1 records
+2026-04-27 01:45:17,802 - uvicorn.error - INFO - Application startup complete.
+2026-04-27 01:45:17,803 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-27 01:45:38,398 - uvicorn.access - INFO - 127.0.0.1:52436 - "DELETE /documents/delete_document HTTP/1.1" 200
+2026-04-27 01:45:38,400 - lightrag - INFO - Deleting document 1/1: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:45:38,402 - lightrag - INFO - Starting deletion process for document doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:45:38,403 - lightrag - INFO - Deleting doc-c978652342e21edbe9aa50db0b5937f0 unknown_source(previous status: FAILED)
+2026-04-27 01:45:38,405 - lightrag - INFO - No LLM cache entries found for document doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:45:38,407 - lightrag - INFO - Found 0 affected entities
+2026-04-27 01:45:38,408 - lightrag - INFO - Found 0 affected relations
+2026-04-27 01:45:38,410 - lightrag - INFO - Successfully deleted 7 chunks from storage
+2026-04-27 01:45:38,417 - lightrag - INFO - [] Writing graph with 0 nodes, 0 edges
+2026-04-27 01:45:38,454 - lightrag - INFO - In memory DB persist to disk
+2026-04-27 01:45:38,466 - lightrag - INFO - [] Writing graph with 0 nodes, 0 edges
+2026-04-27 01:45:38,469 - lightrag - INFO - In memory DB persist to disk
+2026-04-27 01:45:38,472 - lightrag - INFO - Document deleted 1/1: doc-c978652342e21edbe9aa50db0b5937f0[unknown_source]
+2026-04-27 01:45:49,719 - uvicorn.access - INFO - 127.0.0.1:54155 - "POST /documents/text HTTP/1.1" 200
+2026-04-27 01:45:49,723 - lightrag - INFO - Processing 1 document(s)
+2026-04-27 01:45:49,725 - lightrag - INFO - Extracting stage 1/1: unknown_source
+2026-04-27 01:45:49,726 - lightrag - INFO - Processing d-id: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:45:49,747 - lightrag - INFO - Embedding func: 8 new workers initialized (Timeouts: Func: 30s, Worker: 60s, Health Check: 75s)
+2026-04-27 01:45:51,429 - lightrag - ERROR - Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2040, in process_document
+    await asyncio.gather(*first_stage_tasks)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\kg\nano_vector_db_impl.py", line 124, in upsert
+    embeddings_list = await asyncio.gather(*embedding_tasks)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 521, in __call__
+    raise ValueError(
+ValueError: Embedding dimension mismatch detected: total elements (5376) cannot be evenly divided by expected dimension (1536). 
+
+2026-04-27 01:45:51,430 - lightrag - ERROR - Failed to extract document 1/1: unknown_source
+2026-04-27 01:45:51,432 - lightrag - INFO - Enqueued document processing pipeline stopped
+2026-04-27 01:48:05,770 - uvicorn.error - INFO - Shutting down
+2026-04-27 01:48:05,886 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-04-27 01:48:05,887 - lightrag - INFO - Successfully finalized 12 storages
+2026-04-27 01:48:05,887 - uvicorn.error - INFO - Application shutdown complete.
+2026-04-27 01:48:05,889 - uvicorn.error - INFO - Finished server process [21472]
+2026-04-27 01:48:15,147 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 01:48:15,709 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=768 max_token_size=8192
+2026-04-27 01:48:15,711 - lightrag - INFO - Send embedding dimension: True by env var (dimensions=768, has_param=True, binding=openai)
+2026-04-27 01:48:15,711 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 01:48:15,711 - lightrag - INFO - Reranking is disabled
+2026-04-27 01:48:16,173 - lightrag - INFO - [] Loaded graph from D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml with 0 nodes, 0 edges
+2026-04-27 01:48:16,175 - lightrag - ERROR - Failed to initialize LightRAG: Embedding dim mismatch, expected: 768, but loaded: 1536
+2026-04-27 01:49:01,274 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 01:49:01,849 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=768 max_token_size=8192
+2026-04-27 01:49:01,849 - lightrag - INFO - Send embedding dimension: True by env var (dimensions=768, has_param=True, binding=openai)
+2026-04-27 01:49:01,851 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 01:49:01,851 - lightrag - INFO - Reranking is disabled
+2026-04-27 01:49:02,415 - lightrag - INFO - [] Created new empty graph file: D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml
+2026-04-27 01:49:02,542 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-27 01:49:02,605 - uvicorn.error - INFO - Started server process [9516]
+2026-04-27 01:49:02,606 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-27 01:49:02,606 - lightrag - INFO - [] Process 9516 KV load full_docs with 0 records
+2026-04-27 01:49:02,607 - lightrag - INFO - [] Process 9516 KV load text_chunks with 0 records
+2026-04-27 01:49:02,608 - lightrag - INFO - [] Process 9516 KV load full_entities with 0 records
+2026-04-27 01:49:02,608 - lightrag - INFO - [] Process 9516 KV load full_relations with 0 records
+2026-04-27 01:49:02,608 - lightrag - INFO - [] Process 9516 KV load entity_chunks with 0 records
+2026-04-27 01:49:02,608 - lightrag - INFO - [] Process 9516 KV load relation_chunks with 0 records
+2026-04-27 01:49:02,608 - lightrag - INFO - [] Process 9516 KV load llm_response_cache with 0 records
+2026-04-27 01:49:02,608 - lightrag - INFO - [] Process 9516 doc status load doc_status with 0 records
+2026-04-27 01:49:02,610 - uvicorn.error - INFO - Application startup complete.
+2026-04-27 01:49:02,610 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-27 01:49:16,633 - uvicorn.access - INFO - 127.0.0.1:62361 - "POST /documents/text HTTP/1.1" 200
+2026-04-27 01:49:16,653 - lightrag - INFO - Processing 1 document(s)
+2026-04-27 01:49:16,660 - lightrag - INFO - Extracting stage 1/1: unknown_source
+2026-04-27 01:49:16,663 - lightrag - INFO - Processing d-id: doc-c978652342e21edbe9aa50db0b5937f0
+2026-04-27 01:49:16,764 - lightrag - INFO - Embedding func: 8 new workers initialized (Timeouts: Func: 30s, Worker: 60s, Health Check: 75s)
+2026-04-27 01:49:20,728 - lightrag - INFO - LLM func: 4 new workers initialized (Timeouts: Func: 180s, Worker: 360s, Health Check: 375s)
+2026-04-27 01:49:43,040 - lightrag - ERROR - OpenAI API Call Failed,
+Model: gpt-5-mini,
+Params: {'timeout': 180}, Got: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+Response body: {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}
+Request URL: http://127.0.0.1:3000/api/openai/v1/chat/completions
+2026-04-27 01:49:43,042 - lightrag - ERROR - LLM func: Error in decorated function for task 1492110677696_18846.75: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+2026-04-27 01:49:43,044 - lightrag - ERROR - Failed to extract entities and relationships: C[1/7]: chunk-d60ab2870f5f0485369351f63ff2fd18: InternalServerError: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+2026-04-27 01:49:43,067 - lightrag - ERROR - Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\operate.py", line 3107, in _process_with_semaphore
+    result = await _process_single_content(chunk)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\operate.py", line 2962, in _process_single_content
+    final_result, timestamp = await use_llm_func_with_cache(
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 2077, in use_llm_func_with_cache
+    res: str = await use_llm_func(
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 1043, in wait_func
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 747, in worker
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\tasks.py", line 489, in wait_for
+    return fut.result()
+           ^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\api\lightrag_server.py", line 516, in optimized_openai_alike_model_complete
+    return await openai_complete_if_cache(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 193, in async_wrapped
+    return await copy(fn, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 112, in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 157, in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\_utils.py", line 111, in inner
+    return call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\__init__.py", line 393, in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 116, in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\llm\openai.py", line 343, in openai_complete_if_cache
+    response = await openai_async_client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2714, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\openai\_base_client.py", line 1913, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\openai\_base_client.py", line 1698, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.InternalServerError: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\operate.py", line 3115, in _process_with_semaphore
+    raise prefixed_exception from e
+RuntimeError: chunk-d60ab2870f5f0485369351f63ff2fd18: InternalServerError: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2048, in process_document
+    chunk_results = await entity_relation_task
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2337, in _process_extract_entities
+    raise e
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2322, in _process_extract_entities
+    chunk_results = await extract_entities(
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\operate.py", line 3157, in extract_entities
+    raise prefixed_exception from first_exception
+RuntimeError: C[1/7]: chunk-d60ab2870f5f0485369351f63ff2fd18: InternalServerError: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+
+2026-04-27 01:49:43,069 - lightrag - ERROR - Failed to extract document 1/1: unknown_source
+2026-04-27 01:49:43,073 - lightrag - INFO - Enqueued document processing pipeline stopped
+2026-04-27 01:49:43,074 - uvicorn.error - ERROR - Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\operate.py", line 3107, in _process_with_semaphore
+    result = await _process_single_content(chunk)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\operate.py", line 2962, in _process_single_content
+    final_result, timestamp = await use_llm_func_with_cache(
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 2077, in use_llm_func_with_cache
+    res: str = await use_llm_func(
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 1043, in wait_func
+    return await future
+           ^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 747, in worker
+    result = await asyncio.wait_for(
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\tasks.py", line 489, in wait_for
+    return fut.result()
+           ^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\api\lightrag_server.py", line 516, in optimized_openai_alike_model_complete
+    return await openai_complete_if_cache(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 193, in async_wrapped
+    return await copy(fn, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 112, in __call__
+    do = await self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 157, in iter
+    result = await action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\_utils.py", line 111, in inner
+    return call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\__init__.py", line 393, in <lambda>
+    self._add_action_func(lambda rs: rs.outcome.result())
+                                     ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\tenacity\asyncio\__init__.py", line 116, in __call__
+    result = await fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\llm\openai.py", line 343, in openai_complete_if_cache
+    response = await openai_async_client.chat.completions.create(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\openai\resources\chat\completions\completions.py", line 2714, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\openai\_base_client.py", line 1913, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\openai\_base_client.py", line 1698, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.InternalServerError: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\operate.py", line 3115, in _process_with_semaphore
+    raise prefixed_exception from e
+RuntimeError: chunk-d60ab2870f5f0485369351f63ff2fd18: InternalServerError: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2048, in process_document
+    chunk_results = await entity_relation_task
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2337, in _process_extract_entities
+    raise e
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2322, in _process_extract_entities
+    chunk_results = await extract_entities(
+                    ^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\operate.py", line 3157, in extract_entities
+    raise prefixed_exception from first_exception
+RuntimeError: C[1/7]: chunk-d60ab2870f5f0485369351f63ff2fd18: InternalServerError: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\uvicorn\protocols\http\h11_impl.py", line 415, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\uvicorn\middleware\proxy_headers.py", line 56, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\fastapi\applications.py", line 1159, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\applications.py", line 90, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\middleware\cors.py", line 96, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\middleware\cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\routing.py", line 276, in handle
+    await self.app(scope, receive, send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\fastapi\routing.py", line 134, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\fastapi\routing.py", line 121, in app
+    await response(scope, receive, send)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\responses.py", line 170, in __call__
+    await self.background()
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\background.py", line 36, in __call__
+    await task()
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\starlette\background.py", line 21, in __call__
+    await self.func(*self.args, **self.kwargs)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\api\routers\document_routes.py", line 1775, in pipeline_index_texts
+    await rag.apipeline_process_enqueue_documents()
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2272, in apipeline_process_enqueue_documents
+    await asyncio.gather(*doc_tasks)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\lightrag.py", line 2100, in process_document
+    await self.doc_status.upsert(
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\kg\json_doc_status_impl.py", line 222, in upsert
+    await self.index_done_callback()
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\kg\json_doc_status_impl.py", line 185, in index_done_callback
+    needs_reload = write_json(data_dict, self._file_name)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XaMcKJGng-M-B3YXAgNSg\Lib\site-packages\lightrag\utils.py", line 1257, in write_json
+    with open(file_name, "w", encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'D:\\projects\\modlm\\app\\extensions\\rag\\rag_storage\\kv_store_doc_status.json'
+2026-04-27 01:49:43,282 - lightrag - ERROR - OpenAI API Call Failed,
+Model: gpt-5-mini,
+Params: {'timeout': 180}, Got: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+Response body: {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}
+Request URL: http://127.0.0.1:3000/api/openai/v1/chat/completions
+2026-04-27 01:49:43,286 - lightrag - ERROR - LLM func: Error in decorated function for task 1492202143360_18846.984: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+2026-04-27 01:49:43,289 - lightrag - ERROR - OpenAI API Call Failed,
+Model: gpt-5-mini,
+Params: {'timeout': 180}, Got: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+Response body: {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}
+Request URL: http://127.0.0.1:3000/api/openai/v1/chat/completions
+2026-04-27 01:49:43,292 - lightrag - ERROR - LLM func: Error in decorated function for task 1492092000128_18846.75: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+2026-04-27 01:49:43,299 - lightrag - ERROR - OpenAI API Call Failed,
+Model: gpt-5-mini,
+Params: {'timeout': 180}, Got: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+Response body: {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}
+Request URL: http://127.0.0.1:3000/api/openai/v1/chat/completions
+2026-04-27 01:49:43,299 - lightrag - ERROR - LLM func: Error in decorated function for task 1492202142208_18846.765: Error code: 500 - {'error': {'message': 'Failed after 3 attempts. Last error: Cannot connect to API: ', 'type': 'server_error'}}
+2026-04-27 12:40:05,598 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-27 12:40:18,114 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=768 max_token_size=8192
+2026-04-27 12:40:18,114 - lightrag - INFO - Send embedding dimension: True by env var (dimensions=768, has_param=True, binding=openai)
+2026-04-27 12:40:18,117 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-27 12:40:18,118 - lightrag - INFO - Reranking is disabled
+2026-04-27 12:40:25,985 - lightrag - INFO - [] Created new empty graph file: D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml
+2026-04-27 12:40:26,874 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-27 12:40:28,278 - uvicorn.error - INFO - Started server process [10076]
+2026-04-27 12:40:28,278 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-27 12:40:28,278 - lightrag - INFO - [] Process 10076 KV load full_docs with 0 records
+2026-04-27 12:40:28,278 - lightrag - INFO - [] Process 10076 KV load text_chunks with 0 records
+2026-04-27 12:40:28,278 - lightrag - INFO - [] Process 10076 KV load full_entities with 0 records
+2026-04-27 12:40:28,282 - lightrag - INFO - [] Process 10076 KV load full_relations with 0 records
+2026-04-27 12:40:28,283 - lightrag - INFO - [] Process 10076 KV load entity_chunks with 0 records
+2026-04-27 12:40:28,283 - lightrag - INFO - [] Process 10076 KV load relation_chunks with 0 records
+2026-04-27 12:40:28,283 - lightrag - INFO - [] Process 10076 KV load llm_response_cache with 0 records
+2026-04-27 12:40:28,283 - lightrag - INFO - [] Process 10076 doc status load doc_status with 0 records
+2026-04-27 12:40:28,286 - uvicorn.error - INFO - Application startup complete.
+2026-04-27 12:40:28,286 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)

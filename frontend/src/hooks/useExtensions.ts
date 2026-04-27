@@ -50,6 +50,19 @@ export function useExtensions() {
     }
   }, []);
 
+  const restartExtension = useCallback(async (id: string) => {
+    try {
+      store.setLoading(true);
+      await extensionsService.restart(id);
+      await loadExtensions();
+    } catch (error) {
+      store.setError(error instanceof Error ? error.message : 'Failed to restart extension');
+      throw error;
+    } finally {
+      store.setLoading(false);
+    }
+  }, []);
+
   const toggleExtension = useCallback(async (id: string) => {
     const ext = store.extensions.find((e) => e.id === id);
     if (ext?.enabled) {
@@ -71,6 +84,7 @@ export function useExtensions() {
     enableExtension,
     disableExtension,
     reloadExtension,
+    restartExtension,
     toggleExtension
   };
 }

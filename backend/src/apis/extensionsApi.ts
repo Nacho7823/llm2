@@ -69,6 +69,13 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
     return { success: true };
   });
 
+  fastify.post<{ Params: { id: string } }>('/api/extensions/:id/restart', async (request) => {
+    const { id } = request.params;
+    const { restartExtension } = await import('../extensions/extensions.js');
+    await restartExtension(id);
+    return { success: true };
+  });
+
   fastify.post('/api/extensions/reload', async () => {
     discoverExtensions();
     return { extensions: getExtensions() };
