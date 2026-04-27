@@ -54,6 +54,7 @@ export function useChat() {
     try {
       let accumulatedContent = '';
       const response = await llmService.chat(
+        activeChat.id,
         [...activeChat.messages, userMessage],
         configStore.config.llm,
         (chunk) => {

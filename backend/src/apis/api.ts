@@ -6,7 +6,7 @@ import { registerLLMApi } from './llmApi.js';
 import { registerExtensionsApi } from './extensionsApi.js';
 import { registerMCPApi } from './mcpApi.js';
 
-const chats = new Map<string, Chat>();
+export const chats = new Map<string, Chat>();
 
 function registerApi(fastify: FastifyInstance): void {
   registerLLMApi(fastify);

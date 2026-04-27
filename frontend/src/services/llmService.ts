@@ -3,11 +3,11 @@ import type { Message, Chat, LLMRequest, LLMConfig } from '../../../shared/types
 const API_BASE = '/api';
 
 export const llmService = {
-  async chat(messages: Message[], config: LLMConfig, onChunk?: (chunk: string) => void): Promise<string> {
+  async chat(chatId: string, messages: Message[], config: LLMConfig, onChunk?: (chunk: string) => void): Promise<string> {
     const response = await fetch(`${API_BASE}/llm/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages, config, stream: !!onChunk })
+      body: JSON.stringify({ chatId, messages, config, stream: !!onChunk })
     });
 
     if (!response.ok) {

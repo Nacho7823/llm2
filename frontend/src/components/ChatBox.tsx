@@ -9,6 +9,38 @@ interface ChatBoxProps {
   disabled?: boolean;
 }
 
+const renderMessageContent = (content: string) => {
+  if (!content) return <div className="whitespace-pre-wrap break-words">...</div>;
+
+  const parts = content.split(/(<think>[\s\S]*?(?:<\/think>|$))/);
+
+  return (
+    <div className="whitespace-pre-wrap break-words">
+      {parts.map((part, i) => {
+        if (part.startsWith('<think>')) {
+          const isClosed = part.endsWith('</think>');
+          const thinkText = part.slice(7, isClosed ? -8 : undefined).trim();
+          return (
+            <details key={i} open={!isClosed} className="group bg-[var(--bg)] border border-[var(--border)] rounded-lg text-sm overflow-hidden my-2 shadow-sm">
+              <summary className="cursor-pointer p-2.5 flex items-center gap-2 text-[var(--text)] opacity-70 hover:opacity-100 select-none bg-[var(--bg-secondary)] font-medium text-xs uppercase tracking-wider">
+                <svg className="w-4 h-4 transition-transform group-open:rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
+                </svg>
+                {isClosed ? 'Thought Process' : 'Thinking...'}
+              </summary>
+              <div className="p-3 text-[var(--text)] opacity-80 border-t border-[var(--border)] bg-[var(--bg)] font-mono text-[11px] leading-relaxed">
+                {thinkText || '...'}
+                {!isClosed && <span className="inline-block w-1.5 h-3 ml-1 align-middle bg-[var(--accent)] animate-pulse" />}
+              </div>
+            </details>
+          );
+        }
+        return <span key={i}>{part}</span>;
+      })}
+    </div>
+  );
+};
+
 export function ChatBox({ messages, isLoading, isStreaming, onSendMessage, disabled }: ChatBoxProps) {
   const [input, setInput] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -54,10 +86,10 @@ export function ChatBox({ messages, isLoading, isStreaming, onSendMessage, disab
                   : 'bg-[var(--bg-secondary)] border border-[var(--border)] text-[var(--text-h)]'
               }`}
             >
-              <div class="text-xs font-medium mb-1 opacity-70">
+              <div className="text-xs font-medium mb-1 opacity-70">
                 {message.role === 'user' ? 'You' : 'Assistant'}
               </div>
-              <div class="whitespace-pre-wrap break-words">{message.content || '...'}</div>
+              {renderMessageContent(message.content)}
             </div>
           </div>
         ))}
