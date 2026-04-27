@@ -36,7 +36,7 @@ describe('OpenAI Utils', () => {
     const response = createChatResponse('model-a', 'hello world');
     
     expect(response.object).toBe('chat.completion');
-    expect(response.choices[0].message.content).toBe('hello world');
+    expect(response.choices![0]!.message!.content).toBe('hello world');
     expect(response.model).toBe('model-a');
     expect(response.usage).toBeDefined();
   });

@@ -1,11 +1,11 @@
 import type { FastifyInstance } from 'fastify';
-import type { Message, Chat } from 'shared/types';
-import type { AppConfig } from '../config.js';
+import type { Message, Chat, AppConfig } from '../../../shared/types/index.js';
 import { loadConfig, getConfig, updateConfigApp, getLLMConfig, getProviderConfig, updateProviderConfig, resetConfig } from '../config.js';
 // import { registerLLMApi } from './llmApi.js';
 import { registerExtensionsApi } from './extensionsApi.js';
 import { registerMCPApi } from './mcpApi.js';
 import { registerOpenAIApi } from './openaiApi.js';
+import { registerWorkspaceApi } from './workspaceApi.js';
 
 export const chats = new Map<string, Chat>();
 
@@ -14,6 +14,7 @@ function registerApi(fastify: FastifyInstance): void {
   registerExtensionsApi(fastify);
   registerMCPApi(fastify);
   registerOpenAIApi(fastify);
+  registerWorkspaceApi(fastify);
 
   fastify.get('/api/health', async () => ({ status: 'ok' }));
 
@@ -46,7 +47,7 @@ function registerApi(fastify: FastifyInstance): void {
   fastify.get('/api/config', async () => getConfig());
 
   fastify.put<{ Body: Partial<AppConfig> }>('/api/config', async (request) => {
-    return updateConfigApp(request.body);
+    return updateConfigApp(request.body as Partial<AppConfig>);
   });
 
   fastify.put<{ Body: { provider: string; apiKey: string } }>('/api/config/key', async (request) => {

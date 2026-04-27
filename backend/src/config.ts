@@ -6,55 +6,31 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..');
 const CONFIG_PATH = join(PROJECT_ROOT, 'config.json');
 
-export interface AppConfig {
-  llm: LLMConfig;
-  extensions: ExtensionsConfig;
-  ui: UIConfig;
-  providers: Record<string, ProviderConfig>;
-  mcp: MCPConfig;
-}
-
-export interface LLMConfig {
-  provider: string;
-  model: string;
-  apiKey?: string;
-  baseUrl?: string;
-}
-
-export interface ProviderConfig {
-  apiKey?: string;
-  baseUrl?: string;
-}
-
-export interface ExtensionsConfig {
-  enabled: string[];
-  disabled: string[];
-}
-
-export interface UIConfig {
-  theme: 'light' | 'dark';
-  language: string;
-}
-
-export interface MCPServer {
-  type: 'remote' | 'local';
-  name: string;
-  url?: string;
-  command?: string[];
-  headers?: Record<string, string>;
-  enabled: boolean;
-}
-
-export interface MCPConfig {
-  servers: Record<string, MCPServer>;
-}
+import type { AppConfig, LLMConfig, ProviderConfig, ExtensionsConfig, UIConfig, MCPServer, MCPConfig } from '../../shared/types/index.js';
 
 export const defaultConfig: AppConfig = {
-  llm: { provider: 'openai', model: 'gpt-4o', baseUrl: 'https://api.openai.com/v1' },
+  llm: { 
+    provider: 'openai', 
+    model: 'gpt-4o', 
+    baseUrl: 'https://api.openai.com/v1',
+    systemPrompt: 'You are a helpful assistant.',
+    temperature: 0.7,
+    maxTokens: 2048
+  },
   extensions: { enabled: [], disabled: [] },
   ui: { theme: 'dark', language: 'en' },
   providers: {},
-  mcp: { servers: {} }
+  mcp: { 
+    servers: {
+      file: {
+        type: 'local',
+        name: 'file',
+        command: ['npx', '-y', '@modelcontextprotocol/server-filesystem', '{openDirectory}'],
+        enabled: true
+      }
+    } 
+  },
+  openDirectory: process.cwd()
 };
 
 export let config: AppConfig = { ...defaultConfig };

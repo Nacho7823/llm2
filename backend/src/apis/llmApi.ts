@@ -1,18 +1,10 @@
 import type { FastifyInstance } from 'fastify';
-import type { Message } from 'shared/types';
-import type { LLMConfig } from '../config.js';
+import type { Message, LLMConfig, LLMRequest } from '../../../shared/types/index.js';
 import { chat, streamChat } from '../llms/llm.js';
 import { Readable } from 'stream';
 
-export interface ChatRequest {
-  chatId?: string; // Optional for backward compatibility, but should be used
-  messages: Message[];
-  config: LLMConfig;
-  stream?: boolean;
-}
-
 export function registerLLMApi(fastify: FastifyInstance): void {
-  fastify.post<{ Body: ChatRequest }>('/api/llm/chat', async (request, reply) => {
+  fastify.post<{ Body: LLMRequest }>('/api/llm/chat', async (request, reply) => {
     try {
       const { chatId, messages, config, stream } = request.body;
 

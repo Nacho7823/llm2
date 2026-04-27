@@ -1,10 +1,19 @@
+import type { MCPConfig } from './mcp.js';
+
 export type Theme = 'light' | 'dark';
+
+export interface ProviderConfig {
+  apiKey?: string;
+  baseUrl?: string;
+}
 
 export interface AppConfig {
   llm: LLMConfig;
   extensions: ExtensionsConfig;
   ui: UIConfig;
+  providers: Record<string, ProviderConfig>;
   mcp: MCPConfig;
+  openDirectory: string;
 }
 
 export interface LLMConfig {
@@ -12,6 +21,9 @@ export interface LLMConfig {
   model: string;
   apiKey?: string;
   baseUrl?: string;
+  systemPrompt?: string;
+  temperature?: number;
+  maxTokens?: number;
 }
 
 export interface ExtensionsConfig {
@@ -27,17 +39,4 @@ export interface UIConfig {
 export interface ConfigUpdate {
   key: string;
   value: unknown;
-}
-
-export interface MCPServer {
-  type: 'remote' | 'local';
-  name: string;
-  url?: string;
-  command?: string[];
-  headers?: Record<string, string>;
-  enabled: boolean;
-}
-
-export interface MCPConfig {
-  servers: Record<string, MCPServer>;
 }

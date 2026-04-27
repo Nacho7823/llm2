@@ -57,13 +57,13 @@ describe('Extensions API Module', () => {
       const fs = (await import('fs/promises')).default;
 
       vi.mocked(getExtensions).mockReturnValue([
-        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', enabled: true, state: 'enable' as const }
+        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', folderName: 'test-ext', enabled: true, state: 'enable' as const }
       ]);
       vi.mocked(fs.readFile).mockResolvedValue('file content' as any);
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')[1];
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')![1];
       
       const result = await handler({ 
         params: { id: 'test-ext' },
@@ -78,12 +78,12 @@ describe('Extensions API Module', () => {
       const { getExtensions } = await import('../extensions/extensions.js');
 
       vi.mocked(getExtensions).mockReturnValue([
-        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', enabled: false, state: 'disable' as const }
+        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', folderName: 'test-ext', enabled: false, state: 'disable' as const }
       ]);
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')[1];
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')![1];
 
       await expect(handler({ 
         params: { id: 'test-ext' },
@@ -97,13 +97,13 @@ describe('Extensions API Module', () => {
       const mcpApi = await import('../apis/mcpApi.js');
 
       vi.mocked(getExtensions).mockReturnValue([
-        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', enabled: true, state: 'enable' as const }
+        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', folderName: 'test-ext', enabled: true, state: 'enable' as const }
       ]);
       vi.spyOn(mcpApi, 'getMCPToolsForLLM').mockResolvedValue([{ name: 'tool1', description: 'desc1', inputSchema: {} }]);
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')[1];
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')![1];
       
       const result = await handler({ 
         params: { id: 'test-ext' },
@@ -119,13 +119,13 @@ describe('Extensions API Module', () => {
       const mcpApi = await import('../apis/mcpApi.js');
 
       vi.mocked(getExtensions).mockReturnValue([
-        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', enabled: true, state: 'enable' as const }
+        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', folderName: 'test-ext', enabled: true, state: 'enable' as const }
       ]);
       vi.spyOn(mcpApi, 'executeMCPTool').mockResolvedValue({ success: true });
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')[1];
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/call')![1];
       
       const result = await handler({ 
         params: { id: 'test-ext' },
@@ -143,13 +143,13 @@ describe('Extensions API Module', () => {
       const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
 
       vi.mocked(getExtensions).mockReturnValue([
-        { id: 'ext1', name: 'Ext 1', description: 'Test', version: '1.0', enabled: true, state: 'enable' as const },
-        { id: 'ext2', name: 'Ext 2', description: 'Test 2', version: '1.0', enabled: false, state: 'disable' as const }
+        { id: 'ext1', name: 'Ext 1', description: 'Test', version: '1.0', folderName: 'ext1', enabled: true, state: 'enable' as const },
+        { id: 'ext2', name: 'Ext 2', description: 'Test 2', version: '1.0', folderName: 'ext2', enabled: false, state: 'disable' as const }
       ]);
 
       registerExtensionsApi(mockFastify);
 
-      const listHandler = mockGet.mock.calls.find((c: any) => c[0] === '/api/extensions')[1];
+      const listHandler = mockGet.mock.calls.find((c: any) => c[0] === '/api/extensions')![1];
       const result = await listHandler();
 
       expect(result).toHaveProperty('extensions');
@@ -163,12 +163,12 @@ describe('Extensions API Module', () => {
       const { registerExtensionsApi } = await import('../apis/extensionsApi.js');
 
       vi.mocked(getExtensions).mockReturnValue([
-        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', enabled: true, state: 'enable' as const }
+        { id: 'test-ext', name: 'Test', description: 'Test', version: '1.0', folderName: 'test-ext', enabled: true, state: 'enable' as const }
       ]);
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockGet.mock.calls.find((c: any) => c[0] === '/api/extensions/:id')[1];
+      const handler = mockGet.mock.calls.find((c: any) => c[0] === '/api/extensions/:id')![1];
       const result = await handler({ params: { id: 'test-ext' } });
 
       expect(result).toHaveProperty('id', 'test-ext');
@@ -182,7 +182,7 @@ describe('Extensions API Module', () => {
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockGet.mock.calls.find((c: any) => c[0] === '/api/extensions/:id')[1];
+      const handler = mockGet.mock.calls.find((c: any) => c[0] === '/api/extensions/:id')![1];
 
       await expect(handler({ params: { id: 'unknown' } })).rejects.toThrow('Extension unknown not found');
     });
@@ -203,7 +203,7 @@ describe('Extensions API Module', () => {
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockGet.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/manifest')[1];
+      const handler = mockGet.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/manifest')![1];
       const result = await handler({ params: { id: 'test-ext' } });
 
       expect(result.id).toBe('test-ext');
@@ -218,7 +218,7 @@ describe('Extensions API Module', () => {
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockGet.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/manifest')[1];
+      const handler = mockGet.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/manifest')![1];
 
       await expect(handler({ params: { id: 'unknown' } })).rejects.toThrow('Extension unknown not found');
     });
@@ -231,7 +231,7 @@ describe('Extensions API Module', () => {
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/enable')[1];
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/enable')![1];
       const result = await handler({ params: { id: 'test-ext' } });
 
       expect(enableExtension).toHaveBeenCalledWith('test-ext');
@@ -246,7 +246,7 @@ describe('Extensions API Module', () => {
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/disable')[1];
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/:id/disable')![1];
       const result = await handler({ params: { id: 'test-ext' } });
 
       expect(disableExtension).toHaveBeenCalledWith('test-ext');
@@ -264,7 +264,7 @@ describe('Extensions API Module', () => {
 
       registerExtensionsApi(mockFastify);
 
-      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/reload')[1];
+      const handler = mockPost.mock.calls.find((c: any) => c[0] === '/api/extensions/reload')![1];
       const result = await handler();
 
       expect(discoverExtensions).toHaveBeenCalled();

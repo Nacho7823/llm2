@@ -2,18 +2,10 @@ import { generateText, streamText, stepCountIs } from 'ai';
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { getMCPToolsForLLM } from '../apis/mcpApi.js';
 import { getConfig } from '../config.js';
-import { LLMConfig, Message } from 'shared/types/index.js';
+import { LLMConfig, Message, LLMChatOptions } from 'shared/types/index.js';
 import { executeTool, createSDKTool } from '../utils/llmTools.js';
 
 const toolSchemas = new Map<string, any>();
-
-export interface LLMChatOptions {
-  messages: Message[];
-  config: LLMConfig;
-  tools?: any[];
-  toolChoice?: any;
-  onlyExternalTools?: boolean;
-}
 
 /**
  * Creates an OpenAI-compatible provider with schema restoration.
@@ -108,7 +100,7 @@ async function buildTools(dynamicTools: any[] = [], onlyExternalTools: boolean =
 }
 
 function prepareMessages(options: LLMChatOptions, systemMessage?: string) {
-  const history = options.messages.slice(-12).map(m => ({
+  const history = options.messages.slice(-12).map((m: Message) => ({
     role: m.role as 'system' | 'user' | 'assistant',
     content: m.content
   }));

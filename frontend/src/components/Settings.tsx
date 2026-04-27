@@ -25,6 +25,7 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
     config.mcp?.servers || config.mcp || {}
   );
   const [showMCPForm, setShowMCPForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [mcpForm, setMcpForm] = useState<MCPServerFormData>({
     type: 'remote',
     name: '',
@@ -37,22 +38,56 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
   const [testResults, setTestResults] = useState<Record<string, { success: boolean; message: string }>>({});
   const [activeTab, setActiveTab] = useState<'llm' | 'mcp' | 'ui' | 'advanced'>('llm');
 
-  const handleAddMCPServer = async () => {
-    if (!mcpForm.name || !mcpForm.url && !mcpForm.command) return;
+  const handleSaveMCPServer = async () => {
+    if (!mcpForm.name || (!mcpForm.url && !mcpForm.command)) return;
     
     try {
-      const server = await configService.addMCPServer({
+      let parsedHeaders = {};
+      if (mcpForm.headers) {
+        try {
+          parsedHeaders = JSON.parse(mcpForm.headers);
+        } catch (e) {
+          alert('Invalid JSON in Headers field');
+          return;
+        }
+      }
+
+      const serverData = {
         type: mcpForm.type,
         name: mcpForm.name,
         url: mcpForm.type === 'remote' ? mcpForm.url : undefined,
         command: mcpForm.type === 'local' ? mcpForm.command.split(' ').filter(Boolean) : undefined,
+        headers: parsedHeaders,
         enabled: mcpForm.enabled
-      });
-      setMcpServers(prev => ({ ...prev, [server.id]: server }));
+      };
+
+      if (editingId) {
+        const updated = await configService.updateMCPServer(editingId, serverData);
+        setMcpServers(prev => ({ ...prev, [editingId]: updated }));
+      } else {
+        const server = await configService.addMCPServer(serverData);
+        setMcpServers(prev => ({ ...prev, [server.id]: server }));
+      }
+      
       setShowMCPForm(false);
+      setEditingId(null);
+      setMcpForm({ type: 'remote', name: '', url: '', command: '', headers: '', enabled: true });
     } catch (error) {
-      console.error('Failed to add MCP server:', error);
+      console.error('Failed to save MCP server:', error);
     }
+  };
+
+  const handleEditClick = (id: string, server: MCPServer) => {
+    setEditingId(id);
+    setMcpForm({
+      type: server.type,
+      name: server.name,
+      url: server.url || '',
+      command: server.command?.join(' ') || '',
+      headers: JSON.stringify(server.headers || {}),
+      enabled: server.enabled
+    });
+    setShowMCPForm(true);
   };
 
   const handleDeleteMCPServer = async (id: string) => {
@@ -237,6 +272,15 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
                         {testingId === id ? '...' : 'Test'}
                       </button>
                       <button
+                        onClick={() => handleEditClick(id, server)}
+                        className="p-1.5 text-[var(--text)] opacity-50 hover:opacity-100 hover:bg-[var(--bg)] rounded transition-colors"
+                        title="Edit Server"
+                      >
+                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                         </svg>
+                      </button>
+                      <button
                         onClick={() => handleDeleteMCPServer(id)}
                         className="p-1.5 text-red-400 hover:text-red-500 hover:bg-red-500/10 rounded transition-colors"
                         title="Delete Server"
@@ -251,6 +295,9 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
 
                 {showMCPForm ? (
                   <div className="space-y-4 p-4 bg-[var(--bg-secondary)] border border-[var(--border)] rounded-lg animate-slide-in">
+                    <h4 className="text-xs font-bold text-[var(--accent)] uppercase tracking-widest">
+                      {editingId ? 'Edit MCP Server' : 'Add New MCP Server'}
+                    </h4>
                     <div>
                       <label className="block text-xs font-bold text-[var(--text)] uppercase tracking-wider mb-2">Type</label>
                       <select
@@ -295,15 +342,28 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
                         />
                       </div>
                     )}
+                    <div>
+                      <label className="block text-xs font-bold text-[var(--text)] uppercase tracking-wider mb-2">Headers (JSON)</label>
+                      <textarea
+                        value={mcpForm.headers}
+                        onChange={(e) => setMcpForm({ ...mcpForm, headers: e.target.value })}
+                        className="w-full rounded-lg border border-[var(--border)] p-3 bg-[var(--bg)] text-[var(--text-h)] font-mono text-[10px] h-20 outline-none focus:border-[var(--accent)]"
+                        placeholder='{ "Authorization": "Bearer ..." }'
+                      />
+                    </div>
                     <div className="flex gap-2 pt-2">
                       <button
-                        onClick={handleAddMCPServer}
+                        onClick={handleSaveMCPServer}
                         className="flex-1 px-4 py-2.5 bg-[var(--accent)] text-white font-semibold rounded-lg hover:opacity-90 transition-all"
                       >
-                        Add Server
+                        {editingId ? 'Save Changes' : 'Add Server'}
                       </button>
                       <button
-                        onClick={() => setShowMCPForm(false)}
+                        onClick={() => {
+                          setShowMCPForm(false);
+                          setEditingId(null);
+                          setMcpForm({ type: 'remote', name: '', url: '', command: '', headers: '', enabled: true });
+                        }}
                         className="px-4 py-2.5 bg-[var(--bg)] border border-[var(--border)] text-[var(--text-h)] rounded-lg hover:bg-[var(--bg-secondary)]"
                       >
                         Cancel
@@ -312,7 +372,11 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
                   </div>
                 ) : (
                   <button
-                    onClick={() => setShowMCPForm(true)}
+                    onClick={() => {
+                      setEditingId(null);
+                      setMcpForm({ type: 'remote', name: '', url: '', command: '', headers: '', enabled: true });
+                      setShowMCPForm(true);
+                    }}
                     className="w-full px-4 py-3 border border-dashed border-[var(--border)] text-[var(--text)] rounded-lg hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all font-medium text-sm"
                   >
                     + Add New Integration

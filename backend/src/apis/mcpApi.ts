@@ -1,17 +1,8 @@
 import type { FastifyInstance } from 'fastify';
-import type { MCPServer } from '../config.js';
+import type { MCPServer, MCPServerInput } from '../../../shared/types/index.js';
 import { getConfig, updateConfigApp } from '../config.js';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
-
-export interface MCPServerInput {
-  type: 'remote' | 'local';
-  name: string;
-  url?: string;
-  command?: string[];
-  headers?: Record<string, string>;
-  enabled?: boolean;
-}
 
 interface LocalMCPClientState {
   client: Client;
@@ -19,7 +10,14 @@ interface LocalMCPClientState {
   commandKey: string;
 }
 
+interface RemoteSessionState {
+  sessionId: string;
+  serverUrl: string;
+  headers: HeadersInit;
+}
+
 const localClients = new Map<string, LocalMCPClientState>();
+const remoteSessions = new Map<string, RemoteSessionState>();
 
 function getLocalCommandKey(command: string[]): string {
   return command.join('\u0000');
@@ -77,6 +75,58 @@ async function getLocalClient(serverId: string, command: string[]): Promise<Loca
   const state: LocalMCPClientState = { client, transport, commandKey };
   localClients.set(serverId, state);
   return state;
+}
+
+async function initializeRemoteSession(serverId: string, server: MCPServer): Promise<RemoteSessionState> {
+  const existing = remoteSessions.get(serverId);
+  if (existing) return existing;
+
+  if (!server.url) throw new Error('Server URL is required');
+
+  const headers: HeadersInit = {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'Cache-Control': 'no-cache',
+    ...server.headers
+  };
+
+  const initResponse = await fetch(server.url, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2025-11-25',
+        capabilities: {},
+        clientInfo: { name: 'modlm', version: '1.0.0' }
+      }
+    })
+  });
+
+  if (!initResponse.ok) {
+    throw new Error(`Initialize failed: HTTP ${initResponse.status}`);
+  }
+
+  const data = await initResponse.json();
+  const sessionId = data.result?.sessionId as string | undefined;
+
+  if (!sessionId) {
+    const state: RemoteSessionState = { sessionId: '', serverUrl: server.url, headers };
+    remoteSessions.set(serverId, state);
+    return state;
+  }
+
+  const sessionHeaders = { ...headers, 'Mcp-Session-Id': sessionId };
+  const state: RemoteSessionState = { sessionId, serverUrl: server.url, headers: sessionHeaders };
+  remoteSessions.set(serverId, state);
+  console.log(`[MCP] Initialized session for ${serverId}: ${sessionId}`);
+  return state;
+}
+
+async function closeRemoteSession(serverId: string): Promise<void> {
+  remoteSessions.delete(serverId);
 }
 
 async function listToolsLocal(serverId: string, command: string[]): Promise<unknown[]> {
@@ -160,6 +210,7 @@ export function registerMCPApi(fastify: FastifyInstance): void {
 
     // Kill local process if running
     await closeLocalClient(id);
+    await closeRemoteSession(id);
 
     delete config.mcp.servers[id];
     updateConfigApp({ mcp: config.mcp });
@@ -186,28 +237,11 @@ export function registerMCPApi(fastify: FastifyInstance): void {
           ...server.headers
         };
 
-        const initResponse = await fetch(server.url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            jsonrpc: '2.0',
-            id: 1,
-            method: 'initialize',
-            params: {
-              protocolVersion: '2025-11-25',
-              capabilities: {},
-              clientInfo: { name: 'modlm', version: '1.0.0' }
-            }
-          })
-        });
-
-        if (!initResponse.ok) {
-          return { success: false, error: `Initialize failed: HTTP ${initResponse.status}` };
-        }
+        const session = await initializeRemoteSession(id, server);
 
         const response = await fetch(server.url, {
           method: 'POST',
-          headers,
+          headers: session.headers,
           body: JSON.stringify({
             jsonrpc: '2.0',
             id: 2,
@@ -295,49 +329,15 @@ export async function getMCPToolsForLLM(): Promise<Array<{
     try {
       if (server.type === 'remote' && server.url) {
         console.log(`[MCP] Connecting to remote server: ${server.url}`);
-        const headers: HeadersInit = {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json, text/event-stream',
-          'Cache-Control': 'no-cache',
-          ...server.headers
-        };
+        
+        const session = await initializeRemoteSession(id, server);
+        console.log(`[MCP] Using session for ${id}: ${session.sessionId || 'stateless'}`);
 
-        // Step 1: Initialize handshake
-        console.log(`[MCP] Sending initialize to ${server.url}`);
-        const initResponse = await fetch(server.url, {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            jsonrpc: '2.0',
-            id: 1,
-            method: 'initialize',
-            params: {
-              protocolVersion: '2025-11-25',
-              capabilities: {},
-              clientInfo: { name: 'modlm', version: '1.0.0' }
-            }
-          })
-        });
-
-        console.log(`[MCP] Initialize response status: ${initResponse.status}, ok: ${initResponse.ok}`);
-
-        if (!initResponse.ok) {
-          console.log(`[MCP] Initialize failed with status: ${initResponse.status}, trying tools/list anyway`);
-          // Some servers may not require initialize, try tools/list anyway
-        } else {
-          const initText = await initResponse.text();
-          console.log(`[MCP] Initialize response: ${initText.slice(0, 500)}`);
-        }
-
-        // Step 2: Send initialized notification
-        // Note: SSE connections can't send notifications easily, so we skip this for remote
-        // The server should understand we're initialized after the initialize response
-
-        // Step 3: List tools
+        // List tools using the session
         console.log(`[MCP] Sending tools/list to ${server.url}`);
         const toolsResponse = await fetch(server.url, {
           method: 'POST',
-          headers,
+          headers: session.headers,
           body: JSON.stringify({
             jsonrpc: '2.0',
             id: 2,
@@ -437,15 +437,11 @@ export async function executeMCPTool(toolName: string, args: Record<string, unkn
 
   try {
     if (server.type === 'remote' && server.url) {
-      const headers: HeadersInit = {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json, text/event-stream',
-        ...server.headers
-      };
-
+      const session = await initializeRemoteSession(serverId, server);
+      
       const response = await fetch(server.url, {
         method: 'POST',
-        headers,
+        headers: session.headers,
         body: JSON.stringify({
           jsonrpc: '2.0',
           id: 1,

@@ -1,0 +1,17 @@
+{
+  "id": "pageindex",
+  "name": "PageIndex Admin",
+  "version": "1.0.0",
+  "description": "Admin interface for PageIndex MCP - index and query documents with reasoning-based RAG",
+  "author": "modlm",
+  "enabled": true,
+  "ui": {
+    "route": "/extensions/pageindex",
+    "title": "PageIndex Admin"
+  },
+  "entry": "dist/index.html",
+  "apis": [
+    "filesystem",
+    "mcp"
+  ]
+}

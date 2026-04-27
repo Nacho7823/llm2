@@ -7,34 +7,7 @@ import { ChildProcess, spawn } from 'child_process';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const EXTENSIONS_DIR = path.resolve(process.cwd(), '../extensions');
 
-export interface Extension {
-  id: string;
-  name: string;
-  description: string;
-  version: string;
-  enabled: boolean;
-  state: ExtensionState;
-  folderName: string;
-}
-
-export type ExtensionState = 'discover' | 'validate' | 'load' | 'enable' | 'disable' | 'unload' | 'error';
-
-export interface ExtensionManifest {
-  id: string;
-  name: string;
-  version: string;
-  description: string;
-  author?: string;
-  enabled: boolean;
-  dependencies?: string[];
-  entry?: string;
-  devUrl?: string;
-  start?: string;
-  ui?: {
-    route: string;
-    title: string;
-  };
-}
+import { Extension, ExtensionManifest, ExtensionState } from '../../../shared/types/index.js';
 
 const extensions = new Map<string, Extension>();
 const extensionProcesses = new Map<string, ChildProcess>();

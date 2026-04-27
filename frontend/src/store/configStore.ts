@@ -22,7 +22,10 @@ const defaultConfig: AppConfig = {
     provider: 'openai',
     model: 'gpt-4o',
     apiKey: '',
-    baseUrl: 'https://api.openai.com/v1'
+    baseUrl: 'https://api.openai.com/v1',
+    systemPrompt: 'You are a helpful assistant.',
+    temperature: 0.7,
+    maxTokens: 2048
   },
   extensions: {
     enabled: [],
@@ -34,7 +37,8 @@ const defaultConfig: AppConfig = {
   },
   mcp: {
     servers: {}
-  }
+  },
+  openDirectory: ''
 };
 
 export const useConfigStore = create<ConfigState>((set) => ({

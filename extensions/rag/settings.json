@@ -1,0 +1,1 @@
+{"llmMode":"proxy","baseUrl":"user","apiKey":"user1234","llmModel":"gpt-5-mini","embeddingBaseUrl":"http://localhost:1234/v1","embeddingModel":"text-embedding-embeddinggemma-300m-qat","embeddingDimension":"768"}

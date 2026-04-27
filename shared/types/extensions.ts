@@ -1,3 +1,5 @@
+import { Message } from './llm.js';
+
 export type ExtensionState = 'discover' | 'validate' | 'load' | 'enable' | 'disable' | 'unload' | 'error';
 
 export interface Extension {
@@ -7,6 +9,7 @@ export interface Extension {
   version: string;
   enabled: boolean;
   state: ExtensionState;
+  folderName: string;
 }
 
 export interface ExtensionManifest {
@@ -20,6 +23,9 @@ export interface ExtensionManifest {
   config?: ExtensionConfigSchema;
   ui?: ExtensionUISchema;
   mcp?: MCPConfigSchema;
+  entry?: string;
+  devUrl?: string;
+  start?: string;
 }
 
 export interface ExtensionConfigSchema {
@@ -90,12 +96,6 @@ export interface ChatOptions {
   maxTokens?: number;
 }
 
-export interface Message {
-  id: string;
-  role: 'user' | 'assistant' | 'system';
-  content: string;
-  timestamp: number;
-}
 
 export interface EventBusAPI {
   emit(event: string, data: unknown): void;

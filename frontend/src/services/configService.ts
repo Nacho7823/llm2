@@ -1,4 +1,4 @@
-import type { AppConfig, ConfigUpdate, MCPServer, MCPConfig } from '../../../shared/types';
+import type { AppConfig, ConfigUpdate, MCPServer, MCPServerInput, MCPConfig } from '../../../shared/types';
 
 const API_BASE = '/api';
 
@@ -59,7 +59,7 @@ export const configService = {
     return response.json();
   },
 
-  async addMCPServer(server: Omit<MCPServer, 'enabled'> & { enabled?: boolean }): Promise<MCPServer & { id: string }> {
+  async addMCPServer(server: MCPServerInput): Promise<MCPServer & { id: string }> {
     const response = await fetch(`${API_BASE}/mcp`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

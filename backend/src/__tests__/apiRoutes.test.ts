@@ -99,7 +99,7 @@ describe('API Routes Module', () => {
 
       registerApi(mockFastify as any);
 
-      const healthHandler = mockGet.mock.calls.find((c: any) => c[0] === '/api/health')[1];
+      const healthHandler = mockGet.mock.calls.find((c: any) => c[0] === '/api/health')![1];
       const result = await healthHandler();
 
       expect(result).toEqual({ status: 'ok' });
@@ -113,7 +113,7 @@ describe('API Routes Module', () => {
 
       registerApi(mockFastify as any);
 
-      const configHandler = mockGet.mock.calls.find((c: any) => c[0] === '/api/config')[1];
+      const configHandler = mockGet.mock.calls.find((c: any) => c[0] === '/api/config')![1];
       const result = await configHandler();
 
       expect(getConfig).toHaveBeenCalled();
@@ -128,7 +128,7 @@ describe('API Routes Module', () => {
 
       registerApi(mockFastify as any);
 
-      const configHandler = mockPut.mock.calls.find((c: any) => c[0] === '/api/config')[1];
+      const configHandler = mockPut.mock.calls.find((c: any) => c[0] === '/api/config')![1];
       const mockRequest = { body: { llm: { model: 'gpt-5' } } };
       await configHandler(mockRequest);
 
@@ -143,7 +143,7 @@ describe('API Routes Module', () => {
 
       registerApi(mockFastify as any);
 
-      const resetHandler = mockPost.mock.calls.find((c: any) => c[0] === '/api/config/reset')[1];
+      const resetHandler = mockPost.mock.calls.find((c: any) => c[0] === '/api/config/reset')![1];
       await resetHandler();
 
       expect(resetConfig).toHaveBeenCalled();
@@ -159,7 +159,7 @@ describe('API Routes Module', () => {
 
       registerApi(mockFastify as any);
 
-      const keyHandler = mockPut.mock.calls.find((c: any) => c[0] === '/api/config/key')[1];
+      const keyHandler = mockPut.mock.calls.find((c: any) => c[0] === '/api/config/key')![1];
       await keyHandler({ body: { provider: 'openai', apiKey: 'new-key' } });
 
       expect(updateProviderConfig).toHaveBeenCalledWith('openai', { apiKey: 'new-key' });
@@ -180,7 +180,7 @@ describe('Chats Management', () => {
 
     registerApi(mockFastify as any);
 
-    const createHandler = mockPost.mock.calls.find((c: any) => c[0] === '/api/chats')[1];
+    const createHandler = mockPost.mock.calls.find((c: any) => c[0] === '/api/chats')![1];
     const result = await createHandler({ body: { title: 'My Chat' } });
 
     expect(result).toHaveProperty('id');
@@ -195,7 +195,7 @@ describe('Chats Management', () => {
 
     registerApi(mockFastify as any);
 
-    const createHandler = mockPost.mock.calls.find((c: any) => c[0] === '/api/chats')[1];
+    const createHandler = mockPost.mock.calls.find((c: any) => c[0] === '/api/chats')![1];
     const result = await createHandler({ body: {} });
 
     expect(result.title).toBe('New Chat');
@@ -206,7 +206,7 @@ describe('Chats Management', () => {
 
     registerApi(mockFastify as any);
 
-    const deleteHandler = mockDelete.mock.calls.find((c: any) => c[0] === '/api/chats/:id')[1];
+    const deleteHandler = mockDelete.mock.calls.find((c: any) => c[0] === '/api/chats/:id')![1];
     const result = await deleteHandler({ params: { id: 'test-id' } });
 
     expect(result).toEqual({ success: true });

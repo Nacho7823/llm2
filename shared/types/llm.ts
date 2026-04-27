@@ -18,12 +18,24 @@ export interface LLMConfig {
   model: string;
   apiKey?: string;
   baseUrl?: string;
+  systemPrompt?: string;
+  temperature?: number;
+  maxTokens?: number;
 }
 
 export interface LLMRequest {
+  chatId?: string;
   messages: Message[];
   config: LLMConfig;
   stream?: boolean;
+}
+
+export interface LLMChatOptions {
+  messages: Message[];
+  config: LLMConfig;
+  tools?: any[];
+  toolChoice?: any;
+  onlyExternalTools?: boolean;
 }
 
 export interface LLMResponse {

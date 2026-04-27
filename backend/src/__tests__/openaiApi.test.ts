@@ -36,7 +36,7 @@ describe('OpenAI API Proxy Module', () => {
     registerOpenAIApi(mockFastify);
 
     // Get the handler for the external endpoint
-    const externalCall = mockPost.mock.calls.find(c => c[0] === '/api/openai/external/v1/chat/completions');
+    const externalCall = mockPost.mock.calls.find(c => c[0] === '/api/openai/external/v1/chat/completions')!;
     const handler = externalCall[1];
 
     const reply = { status: vi.fn().mockReturnThis(), send: vi.fn() };
