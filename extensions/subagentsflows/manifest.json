@@ -9,7 +9,7 @@
     "route": "/extensions/subagentsflows",
     "title": "Sub-agents Flows"
   },
-  "entry": "index.html",
+  "entry": "dist/index.html",
   "apis": [
     "filesystem",
     "mcp"

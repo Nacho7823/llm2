@@ -25,6 +25,12 @@ export interface ExtensionManifest {
   author?: string;
   enabled: boolean;
   dependencies?: string[];
+  entry?: string;
+  devUrl?: string;
+  ui?: {
+    route: string;
+    title: string;
+  };
 }
 
 const extensions = new Map<string, Extension>();

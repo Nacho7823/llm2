@@ -9,6 +9,6 @@
     "route": "/extensions/pruebaProxyNoTools",
     "title": "Proxy Chat no tools"
   },
-  "entry": "index.html",
+  "entry": "dist/index.html",
   "apis": []
 }

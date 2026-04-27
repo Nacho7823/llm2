@@ -9,7 +9,7 @@
     "route": "/extensions/pruebaProxy",
     "title": "Proxy Chat"
   },
-  "entry": "index.html",
+  "entry": "dist/index.html",
   "apis": [
     "mcp"
   ]

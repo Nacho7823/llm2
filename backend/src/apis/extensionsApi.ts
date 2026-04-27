@@ -86,11 +86,12 @@ export function registerExtensionsApi(fastify: FastifyInstance): void {
       throw new Error(`Extension ${id} is not enabled`);
     }
 
-    if (DEV_MODE && process.env.USE_DEV_SERVER === 'true') {
-      return { url: `http://localhost:5174` };
+    if (DEV_MODE && manifest.devUrl) {
+      return { url: manifest.devUrl };
     }
 
-    return { url: `/api/extensions-static/${id}/dist/index.html` };
+    const entry = manifest.entry || 'dist/index.html';
+    return { url: `/api/extensions-static/${id}/${entry}` };
   });
 
   // API Bridge for extensions
