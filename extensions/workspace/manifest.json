@@ -1,0 +1,15 @@
+{
+  "id": "workspace",
+  "name": "Workspace",
+  "version": "1.0.0",
+  "description": "File explorer and workspace management with filesystem MCP integration",
+  "author": "modlm",
+  "enabled": true,
+  "ui": {
+    "route": "/extensions/workspace",
+    "title": "Workspace"
+  },
+  "entry": "dist/index.html",
+  "apis": ["filesystem", "mcp"],
+  "start": "node start.js"
+}
