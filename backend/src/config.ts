@@ -21,16 +21,8 @@ export const defaultConfig: AppConfig = {
   ui: { theme: 'dark', language: 'en' },
   providers: {},
   mcp: { 
-    servers: {
-      file: {
-        type: 'local',
-        name: 'file',
-        command: ['npx', '-y', '@modelcontextprotocol/server-filesystem', '{openDirectory}'],
-        enabled: true
-      }
-    } 
-  },
-  openDirectory: process.cwd()
+    servers: {}
+  }
 };
 
 export let config: AppConfig = { ...defaultConfig };

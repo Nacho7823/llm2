@@ -13,7 +13,7 @@ export interface AppConfig {
   ui: UIConfig;
   providers: Record<string, ProviderConfig>;
   mcp: MCPConfig;
-  openDirectory: string;
+  openDirectory?: string;
 }
 
 export interface LLMConfig {
