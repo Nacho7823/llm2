@@ -15,7 +15,7 @@ interface ChatState {
   setActiveChat: (id: string | null) => void;
 
   addMessage: (chatId: string, message: Message) => void;
-  updateMessage: (chatId: string, messageId: string, content: string) => void;
+  updateMessage: (chatId: string, messageId: string, updates: Partial<Message>) => void;
 
   setLoading: (loading: boolean) => void;
   setStreaming: (streaming: boolean) => void;
@@ -54,13 +54,13 @@ export const useChatStore = create<ChatState>()(
     )
   })),
 
-  updateMessage: (chatId, messageId, content) => set((state) => ({
+  updateMessage: (chatId, messageId, updates) => set((state) => ({
     chats: state.chats.map((c) =>
       c.id === chatId
         ? {
             ...c,
             messages: c.messages.map((m) =>
-              m.id === messageId ? { ...m, content } : m
+              m.id === messageId ? { ...m, ...updates } : m
             )
           }
         : c

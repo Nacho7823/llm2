@@ -45,22 +45,92 @@ export function registerOpenAIApi(fastify: FastifyInstance): void {
         reply.raw.write(formatSSEChunk(id, created, targetModel, null, 'assistant'));
 
         let fullText = '';
+        let fullReasoning = '';
+        const accumulatedToolCalls: any[] = [];
+
         await streamChat({ 
           messages: internalMessages, config, tools, toolChoice: tool_choice, onlyExternalTools
-        }, (chunk) => {
-          fullText += chunk;
-          reply.raw.write(formatSSEChunk(id, created, targetModel, chunk));
+        }, (chunk, type) => {
+          if (type === 'reasoning') {
+            fullReasoning += chunk;
+            reply.raw.write(formatSSEChunk(id, created, targetModel, null, undefined, chunk));
+          } else {
+            fullText += chunk;
+            reply.raw.write(formatSSEChunk(id, created, targetModel, chunk));
+          }
+          if (reply.raw.flushHeaders) reply.raw.flushHeaders();
+        }, (toolEvent) => {
+          const tcId = toolEvent.data.toolCallId || toolEvent.data.id;
+          const existingIdx = accumulatedToolCalls.findIndex(tc => tc.id === tcId);
+
+          if (toolEvent.type === 'call') {
+            if (existingIdx === -1) {
+              accumulatedToolCalls.push({
+                id: tcId,
+                name: toolEvent.data.toolName,
+                args: toolEvent.data.args || toolEvent.data.input || {},
+                state: 'calling',
+                timestamp: Date.now()
+              });
+            }
+          } else if (toolEvent.type === 'result') {
+            if (existingIdx !== -1) {
+              accumulatedToolCalls[existingIdx].result = toolEvent.data.result || toolEvent.data.output;
+              accumulatedToolCalls[existingIdx].state = 'result';
+            } else {
+              accumulatedToolCalls.push({
+                id: tcId,
+                name: toolEvent.data.toolName,
+                args: toolEvent.data.args || toolEvent.data.input || {},
+                result: toolEvent.data.result || toolEvent.data.output,
+                state: 'result',
+                timestamp: Date.now()
+              });
+            }
+          }
+
+          // Format as OpenAI tool_calls delta to be more standard
+          const toolChunk = {
+            id,
+            object: 'chat.completion.chunk',
+            created,
+            model: targetModel,
+            choices: [{
+              index: 0,
+              delta: { 
+                tool_calls: [{
+                  index: 0,
+                  id: tcId,
+                  type: 'function',
+                  function: {
+                    name: toolEvent.data.toolName,
+                    arguments: JSON.stringify(toolEvent.data.args || toolEvent.data.input || {})
+                  },
+                  // Custom field to pass the result/type back through the same structure
+                  action: toolEvent.type,
+                  result: toolEvent.data.result || toolEvent.data.output
+                }]
+              },
+              finish_reason: null
+            }]
+          };
+          reply.raw.write(`data: ${JSON.stringify(toolChunk)}\n\n`);
           if (reply.raw.flushHeaders) reply.raw.flushHeaders();
         });
 
         // Sync to ChatService if chatId provided
         if (chatId) {
           const userMsg = internalMessages[internalMessages.length - 1];
+          // Re-inject think tags if reasoning exists (Backend doesn't need to inject timestamps for simple persistence, 
+          // but frontend can handle them if they exist or fallback to order)
+          const finalContent = fullReasoning ? `<think>\n${fullReasoning}\n</think>\n\n${fullText}` : fullText;
+          
           const assistantMsg = {
             id: crypto.randomUUID(),
             role: 'assistant' as const,
-            content: fullText,
-            timestamp: Date.now()
+            content: finalContent,
+            timestamp: Date.now(),
+            toolCalls: accumulatedToolCalls
           };
           
           import('../services/ChatService.js').then(({ chatService }) => {
@@ -113,5 +183,3 @@ export function registerOpenAIApi(fastify: FastifyInstance): void {
   fastify.post('/api/openai/tools/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, false));
   fastify.post('/api/openai/external/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, true));
 }
-
-

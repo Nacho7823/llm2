@@ -106,7 +106,8 @@ export async function chat(options: LLMChatOptions): Promise<string> {
 
 export async function streamChat(
   options: LLMChatOptions,
-  onChunk: (chunk: string) => void
+  onChunk: (chunk: string, type?: 'text' | 'reasoning') => void,
+  onToolEvent?: (event: { type: 'call' | 'result', data: any }) => void
 ): Promise<string> {
   const { config, tools: dynamicTools, onlyExternalTools, toolChoice } = options;
   const toolSchemas = new Map<string, any>();
@@ -124,14 +125,39 @@ export async function streamChat(
       temperature: config.temperature,
       maxTokens: config.maxTokens,
       maxSteps: 10,
+      onStepFinish: (step) => {
+        if (step.toolCalls) {
+          step.toolCalls.forEach(tc => {
+            onToolEvent?.({ type: 'call', data: tc });
+          });
+        }
+        if (step.toolResults) {
+          step.toolResults.forEach(tr => {
+            onToolEvent?.({ type: 'result', data: tr });
+          });
+        }
+      },
       stopWhen: stepCountIs(999)
     } as any);
 
     let fullText = '';
-    for await (const chunk of result.textStream) {
-      fullText += chunk;
-      onChunk(chunk);
+    
+    // Capture reasoning/thinking if available in the stream
+    for await (const part of result.fullStream as any) {
+      if (part.type === 'text-delta' || part.type === 'text') {
+        const text = part.textDelta || part.text || '';
+        if (text) {
+          fullText += text;
+          onChunk(text, 'text');
+        }
+      } else if (part.type === 'reasoning-delta' || part.type === 'reasoning') {
+        const reasoning = part.reasoningDelta || part.textDelta || part.text || '';
+        if (reasoning) {
+          onChunk(reasoning, 'reasoning');
+        }
+      }
     }
+    
     return fullText;
   } catch (error) {
     console.error('[LLM] StreamChat error:', error);

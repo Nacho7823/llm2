@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useChatStore, useConfigStore, useToastStore } from '../store';
 import { llmService } from '../services';
 import type { Message } from '../../../shared/types';
@@ -7,6 +7,16 @@ export function useChat() {
   const store = useChatStore();
   const configStore = useConfigStore();
   const toast = useToastStore();
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  const stopGeneration = useCallback(() => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+      store.setStreaming(false);
+      store.setLoading(false);
+    }
+  }, [store]);
 
   const createNewChat = useCallback(async (title?: string) => {
     try {
@@ -23,13 +33,19 @@ export function useChat() {
     } finally {
       store.setLoading(false);
     }
-  }, []);
+  }, [store, toast]);
 
   const sendMessage = useCallback(async (content: string) => {
     const activeChat = store.getActiveChat();
     if (!activeChat) {
       throw new Error('No active chat');
     }
+
+    // Abort previous request if any
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+    }
+    abortControllerRef.current = new AbortController();
 
     const userMessage: Message = {
       id: crypto.randomUUID(),
@@ -52,20 +68,108 @@ export function useChat() {
     store.addMessage(activeChat.id, assistantMessage);
 
     try {
-      let accumulatedContent = '';
+      let currentFullContent = '';
+      
       const response = await llmService.chat(
         activeChat.id,
         [...activeChat.messages, userMessage],
         configStore.config.llm,
-        (chunk) => {
-          accumulatedContent += chunk;
-          store.updateMessage(activeChat.id, assistantMessage.id, accumulatedContent);
-        }
+        (chunk, toolEvent, reasoning) => {
+          if (reasoning) {
+            const now = Date.now();
+            if (!currentFullContent.includes('<think')) {
+              currentFullContent += `<think timestamp="${now}">\n${reasoning}`;
+            } else {
+              const lastThinkOpen = currentFullContent.lastIndexOf('<think');
+              const lastThinkClose = currentFullContent.lastIndexOf('</think>');
+              
+              if (lastThinkClose > lastThinkOpen) {
+                currentFullContent += `\n\n<think timestamp="${now}">\n${reasoning}`;
+              } else {
+                currentFullContent += reasoning;
+              }
+            }
+            store.updateMessage(activeChat.id, assistantMessage.id, { content: currentFullContent });
+          }
+
+          if (chunk) {
+            const lastThinkOpen = currentFullContent.lastIndexOf('<think');
+            const lastThinkClose = currentFullContent.lastIndexOf('</think>');
+            
+            if (lastThinkOpen !== -1 && lastThinkClose < lastThinkOpen) {
+              currentFullContent += '\n</think>';
+            }
+            
+            // If the content is starting right after a think block, 
+            // ensure we don't add massive padding
+            if (currentFullContent.endsWith('</think>')) {
+                currentFullContent += '\n\n';
+            }
+            
+            currentFullContent += chunk;
+            store.updateMessage(activeChat.id, assistantMessage.id, { content: currentFullContent });
+          }
+
+          if (toolEvent) {
+            // Close ANY open think block before a tool call starts
+            const lastThinkOpen = currentFullContent.lastIndexOf('<think');
+            const lastThinkClose = currentFullContent.lastIndexOf('</think>');
+            
+            if (lastThinkOpen !== -1 && lastThinkClose < lastThinkOpen) {
+              currentFullContent += '\n</think>\n\n';
+              store.updateMessage(activeChat.id, assistantMessage.id, { content: currentFullContent });
+            }
+
+            const currentChat = store.chats.find(c => c.id === activeChat.id);
+            const currentMsg = currentChat?.messages.find(m => m.id === assistantMessage.id);
+            const toolCalls = [...(currentMsg?.toolCalls || [])];
+
+            const tcId = toolEvent.id;
+            const existingIdx = toolCalls.findIndex(tc => tc.id === tcId);
+
+            if (toolEvent.action === 'call') {
+              if (existingIdx === -1) {
+                toolCalls.push({
+                  id: tcId,
+                  name: toolEvent.function?.name || 'tool',
+                  args: JSON.parse(toolEvent.function?.arguments || '{}'),
+                  state: 'calling',
+                  timestamp: Date.now()
+                });
+              }
+            } else if (toolEvent.action === 'result') {
+              if (existingIdx !== -1) {
+                toolCalls[existingIdx] = { 
+                  ...toolCalls[existingIdx], 
+                  result: toolEvent.result, 
+                  state: 'result' 
+                };
+              } else {
+                toolCalls.push({
+                  id: tcId,
+                  name: toolEvent.function?.name || 'tool',
+                  args: JSON.parse(toolEvent.function?.arguments || '{}'),
+                  result: toolEvent.result,
+                  state: 'result',
+                  timestamp: Date.now()
+                });
+              }
+            }
+
+            store.updateMessage(activeChat.id, assistantMessage.id, { toolCalls });
+          }
+        },
+        abortControllerRef.current.signal
       );
 
-      store.updateMessage(activeChat.id, assistantMessage.id, response);
-      return response;
+      // IMPORTANT: Use currentFullContent instead of 'response' if response is missing reasoning
+      const finalContent = currentFullContent || response;
+      store.updateMessage(activeChat.id, assistantMessage.id, { content: finalContent });
+      return finalContent;
     } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        return '';
+      }
       const msg = error instanceof Error ? error.message : 'Failed to send message';
       toast.addToast(msg);
       // Remove the failed message
@@ -75,6 +179,7 @@ export function useChat() {
       console.error('Failed to send message:', error);
       throw error;
     } finally {
+      abortControllerRef.current = null;
       store.setLoading(false);
       store.setStreaming(false);
     }
@@ -141,6 +246,7 @@ export function useChat() {
     isStreaming: store.isStreaming,
     createNewChat,
     sendMessage,
+    stopGeneration,
     loadChat,
     deleteChat,
     setActiveChat: store.setActiveChat

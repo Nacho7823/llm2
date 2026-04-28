@@ -3,13 +3,20 @@ import { Message, Chat, LLMConfig } from '../../../shared/types';
 const API_BASE = '/api';
 
 export const llmService = {
-  async chat(chatId: string, messages: Message[], config: LLMConfig, onChunk?: (chunk: string) => void): Promise<string> {
+  async chat(
+    chatId: string, 
+    messages: Message[], 
+    config: LLMConfig, 
+    onChunk?: (chunk: string, toolEvent?: any, reasoning?: string) => void,
+    signal?: AbortSignal
+  ): Promise<string> {
     const response = await fetch(`${API_BASE}/openai/v1/chat/completions`, {
       method: 'POST',
       headers: { 
         'Content-Type': 'application/json',
         'x-chat-id': chatId
       },
+      signal,
       body: JSON.stringify({ 
         model: config.model || 'default', 
         messages: messages.map(m => ({ role: m.role, content: m.content })),
@@ -38,18 +45,30 @@ export const llmService = {
 
         for (const line of lines) {
           if (line.startsWith('data: ')) {
-            const data = line.slice(6);
-            if (data === '[DONE]') continue;
+            const data = line.slice(6).trim();
+            if (data === '[DONE]' || !data) continue;
 
             try {
               const parsed = JSON.parse(data);
-              const content = parsed.choices?.[0]?.delta?.content || '';
+              const delta = parsed.choices?.[0]?.delta;
+              const content = delta?.content || '';
+              const reasoning = delta?.reasoning_content || '';
+              const toolCalls = delta?.tool_calls;
+
               if (content) {
                 fullContent += content;
                 onChunk(content);
               }
+
+              if (reasoning) {
+                onChunk('', undefined, reasoning);
+              }
+
+              if (toolCalls && toolCalls.length > 0) {
+                onChunk('', toolCalls[0]);
+              }
             } catch (e) {
-              // Skip invalid JSON
+              console.warn('[llmService] Error parsing SSE data:', data, e);
             }
           }
         }

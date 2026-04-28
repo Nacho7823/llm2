@@ -1,8 +1,18 @@
+export interface ToolCall {
+  id: string;
+  name: string;
+  args: any;
+  result?: any;
+  state: 'calling' | 'result' | 'error';
+  timestamp: number;
+}
+
 export interface Message {
   id: string;
   role: 'user' | 'assistant' | 'system';
   content: string;
   timestamp: number;
+  toolCalls?: ToolCall[];
 }
 
 export interface Chat {

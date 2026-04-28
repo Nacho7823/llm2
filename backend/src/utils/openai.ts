@@ -3,7 +3,19 @@ import { Message, OpenAIResponse } from '../../../shared/types/index.js';
 /**
  * Formats a single SSE chunk for OpenAI compatibility.
  */
-export function formatSSEChunk(id: string, created: number, model: string, content: string | null, role?: string): string {
+export function formatSSEChunk(
+  id: string, 
+  created: number, 
+  model: string, 
+  content: string | null, 
+  role?: string,
+  reasoning?: string
+): string {
+  const delta: any = {};
+  if (content !== null) delta.content = content;
+  if (reasoning) delta.reasoning_content = reasoning;
+  if (role) delta.role = role;
+
   const chunk: OpenAIResponse = {
     id,
     object: 'chat.completion.chunk',
@@ -11,8 +23,8 @@ export function formatSSEChunk(id: string, created: number, model: string, conte
     model,
     choices: [{
       index: 0,
-      delta: content !== null ? { content } : (role ? { role } : {}),
-      finish_reason: content === null ? 'stop' : null
+      delta,
+      finish_reason: content === null && !reasoning ? 'stop' : null
     }]
   };
   return `data: ${JSON.stringify(chunk)}\n\n`;

@@ -3,7 +3,7 @@ import { useChat } from '../hooks';
 import { ChatBox, RightSidebar } from '../components';
 
 export function ChatPage() {
-  const { activeChat, isLoading, isStreaming, sendMessage } = useChat();
+  const { activeChat, isLoading, isStreaming, sendMessage, stopGeneration } = useChat();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
   const handleSendMessage = async (content: string) => {
@@ -31,6 +31,7 @@ export function ChatPage() {
           isLoading={isLoading}
           isStreaming={isStreaming}
           onSendMessage={handleSendMessage}
+          onStopGeneration={stopGeneration}
         />
       </div>
       
