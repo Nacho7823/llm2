@@ -1,0 +1,50 @@
+{
+  "llm": {
+    "provider": "openai",
+    "model": "gpt-5-mini",
+    "apiKey": "",
+    "baseUrl": "http://localhost:8080/",
+    "systemPrompt": "da respuestas cortas",
+    "temperature": 0.7,
+    "maxTokens": 2048
+  },
+  "extensions": {
+    "enabled": [],
+    "disabled": []
+  },
+  "ui": {
+    "theme": "light",
+    "language": "en"
+  },
+  "providers": {},
+  "mcp": {
+    "servers": {
+      "websearch": {
+        "type": "remote",
+        "name": "websearch",
+        "url": "https://mcp.exa.ai/mcp",
+        "enabled": true
+      },
+      "memory": {
+        "type": "local",
+        "name": "memory",
+        "command": [
+          "npx",
+          "-y",
+          "@modelcontextprotocol/server-memory"
+        ],
+        "enabled": true
+      },
+      "pageindex": {
+        "type": "local",
+        "name": "pageIndex",
+        "command": [
+          "npx",
+          "-y",
+          "@pageindex/mcp"
+        ],
+        "enabled": false
+       }
+    }
+  }
+}
