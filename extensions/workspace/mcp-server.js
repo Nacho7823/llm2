@@ -155,114 +155,8 @@ class FilesystemServer {
 
 let currentWorkspace = getWorkspaceDir();
 let fsServer = null;
-let fsProcess = null;
-let requestId = 1;
 
-function startFilesystemProcess(workspaceDir) {
-  if (fsProcess) {
-    fsProcess.kill();
-    fsProcess = null;
-  }
 
-  const serverPath = join(__dirname, 'node_modules/@modelcontextprotocol/server-filesystem/dist/index.js');
-  
-  logInfo(`Starting filesystem process for: ${workspaceDir}`);
-
-  fsProcess = spawn('node', [serverPath, workspaceDir], {
-    stdio: ['pipe', 'pipe', 'pipe']
-  });
-
-  fsProcess.stdout.on('data', (data) => {
-    logDebug(`stdout: ${data.toString()}`);
-  });
-
-  fsProcess.stderr.on('data', (data) => {
-    logDebug(`stderr: ${data.toString()}`);
-  });
-
-  fsProcess.on('exit', (code) => {
-    logInfo(`Filesystem process exited with code ${code}`);
-    fsProcess = null;
-  });
-
-  fsProcess.on('error', (err) => {
-    logError(`Filesystem process error: ${err.message}`);
-    fsProcess = null;
-  });
-
-  return new Promise((resolve, reject) => {
-    const checkReady = () => {
-      if (fsProcess && fsProcess.pid) {
-        resolve(fsProcess);
-      }
-    };
-    
-    setTimeout(() => {
-      checkReady();
-    }, 500);
-  });
-}
-
-function sendJsonRpc(method, params = {}) {
-  return new Promise((resolve, reject) => {
-    if (!fsProcess) {
-      reject(new Error('Filesystem process not running'));
-      return;
-    }
-
-    const id = requestId++;
-    const request = JSON.stringify({
-      jsonrpc: '2.0',
-      id,
-      method,
-      params
-    });
-
-    let responseData = '';
-    
-    const onData = (chunk) => {
-      responseData += chunk.toString();
-      try {
-        const response = JSON.parse(responseData);
-        if (response.id === id) {
-          fsProcess.stdout.removeListener('data', onData);
-          resolve(response);
-        }
-      } catch (e) {
-        // Continue accumulating
-      }
-    };
-
-    fsProcess.stdout.on('data', onData);
-    fsProcess.stdin.write(request + '\n');
-
-    setTimeout(() => {
-      fsProcess.stdout.removeListener('data', onData);
-      reject(new Error('Timeout waiting for response'));
-    }, 5000);
-  });
-}
-
-async function initializeClient() {
-  try {
-    await startFilesystemProcess(currentWorkspace);
-    
-    const initResponse = await sendJsonRpc('initialize', {
-      protocolVersion: '2025-11-25',
-      capabilities: {},
-      clientInfo: { name: 'workspace-mcp', version: '1.0.0' }
-    });
-    
-    try {
-      await sendJsonRpc('notifications/initialized');
-    } catch (e) {
-      // Some servers don't support this
-    }
-    logInfo(`Initialized with workspace: ${currentWorkspace}`);
-  } catch (err) {
-    logError(`Failed to initialize: ${err.message}`);
-  }
-}
 
 const server = http.createServer(async (req, res) => {
   logInfo(`HTTP ${req.method} ${req.url}`);
@@ -280,9 +174,8 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && req.url === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ 
-      status: fsProcess ? 'ok' : 'initializing', 
-      workspace: currentWorkspace,
-      isRestarting 
+      status: fsServer ? 'ok' : 'initializing', 
+      workspace: currentWorkspace
     }));
     return;
   }
@@ -311,7 +204,7 @@ const server = http.createServer(async (req, res) => {
       writeFileSync(WORKDIR_FILE, JSON.stringify({ workingDirectory: path }, null, 2));
       logInfo(`Saved working directory to: ${path}`);
       currentWorkspace = path;
-      restartFilesystem(path);
+      if (fsServer) fsServer.setWorkspace(path);
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ success: true, path }));
     } catch (err) {
@@ -396,29 +289,14 @@ const server = http.createServer(async (req, res) => {
     }
     
     if (method === 'tools/list') {
-      try {
-        const result = await sendJsonRpc('tools/list', {});
-        res.writeHead(200);
-        res.end(JSON.stringify({ jsonrpc: '2.0', id, result: result.result }));
-      } catch (err) {
-        logError(`tools/list failed: ${err.message}`);
-        res.writeHead(500);
-        res.end(JSON.stringify({ jsonrpc: '2.0', id, error: err.message }));
-      }
+      res.writeHead(200);
+      res.end(JSON.stringify({ jsonrpc: '2.0', id, result: { tools: [] } }));
       return;
     }
     
     if (method === 'tools/call') {
-      try {
-        logInfo(`Calling tool: ${params.name}`);
-        const result = await sendJsonRpc('tools/call', { name: params.name, arguments: params.arguments });
-        res.writeHead(200);
-        res.end(JSON.stringify({ jsonrpc: '2.0', id, result: result.result }));
-      } catch (err) {
-        logError(`tools/call failed: ${err.message}`);
-        res.writeHead(500);
-        res.end(JSON.stringify({ jsonrpc: '2.0', id, error: err.message }));
-      }
+      res.writeHead(200);
+      res.end(JSON.stringify({ jsonrpc: '2.0', id, result: { content: [] } }));
       return;
     }
     
@@ -434,52 +312,27 @@ const server = http.createServer(async (req, res) => {
 
 const PORT = process.env.MCP_SERVER_PORT || 3001;
 
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, '0.0.0.0', async () => {
   logInfo(`HTTP server running on http://0.0.0.0:${PORT}`);
-  initializeClient();
+  currentWorkspace = getWorkspaceDir();
+  fsServer = new FilesystemServer(currentWorkspace);
+  try {
+    await fsServer.start();
+    logInfo(`FilesystemServer started successfully`);
+  } catch (err) {
+    logError(`Failed to start FilesystemServer: ${err.message}`);
+  }
 });
 
 import { watch } from 'fs';
-
-let isRestarting = false;
-
-function restartFilesystem(newDir) {
-  if (isRestarting) return;
-  isRestarting = true;
-  
-  logInfo(`Restarting filesystem for: ${newDir}`);
-  currentWorkspace = newDir;
-  
-  startFilesystemProcess(newDir)
-    .then(() => sendJsonRpc('initialize', {
-      protocolVersion: '2025-11-25',
-      capabilities: {},
-      clientInfo: { name: 'workspace-mcp', version: '1.0.0' }
-    }))
-    .then(() => {
-      try {
-        return sendJsonRpc('notifications/initialized');
-      } catch (e) {}
-    })
-    .then(() => {
-      logInfo(`Client restarted successfully`);
-    })
-    .catch((err) => {
-      logError(`Failed to restart: ${err.message}`);
-      setTimeout(() => restartFilesystem(newDir), 1000);
-    });
-  
-  setTimeout(() => {
-    isRestarting = false;
-  }, 3000);
-}
 
 try {
   watch(WORKDIR_FILE, (eventType) => {
     if (eventType === 'change') {
       const newDir = getWorkspaceDir();
       if (newDir !== currentWorkspace) {
-        restartFilesystem(newDir);
+        currentWorkspace = newDir;
+        if (fsServer) fsServer.setWorkspace(newDir);
       }
     }
   });
