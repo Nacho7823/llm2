@@ -59,7 +59,102 @@ function getWorkspaceDir() {
   return __dirname;
 }
 
+class FilesystemServer {
+  constructor(workspaceDir) {
+    this.workspaceDir = workspaceDir;
+    this.server = null;
+    this.transport = null;
+  }
+
+  async start() {
+    setAllowedDirectories([this.workspaceDir]);
+    
+    this.server = new McpServer({
+      name: "secure-filesystem-server",
+      version: "0.2.0"
+    }, {
+      capabilities: { tools: {}, logging: {} }
+    });
+    
+    this.registerTools();
+    
+    this.transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => randomUUID()
+    });
+    
+    await this.server.connect(this.transport);
+    logInfo(`MCP Server started with workspace: ${this.workspaceDir}`);
+  }
+
+  registerTools() {
+    this.server.registerTool("list_directory", {
+      title: "List Directory",
+      description: "Get a detailed listing of all files and directories in a specified path.",
+      inputSchema: { path: z.string() },
+      outputSchema: { content: z.string() },
+      annotations: { readOnlyHint: true }
+    }, async ({ path: dirPath }) => {
+      const validPath = await validatePath(dirPath);
+      const entries = await fs.readdir(validPath, { withFileTypes: true });
+      const formatted = entries
+        .map(e => `${e.isDirectory() ? "[DIR]" : "[FILE]"} ${e.name}`)
+        .join("\n");
+      return { content: [{ type: "text", text: formatted }] };
+    });
+
+    this.server.registerTool("read_text_file", {
+      title: "Read Text File",
+      description: "Read the complete contents of a file from the file system as text.",
+      inputSchema: { path: z.string(), head: z.number().optional(), tail: z.number().optional() },
+      outputSchema: { content: z.string() },
+      annotations: { readOnlyHint: true }
+    }, async ({ path: filePath, head, tail }) => {
+      const validPath = await validatePath(filePath);
+      let content;
+      if (tail) {
+        const lines = (await fs.readFile(validPath, 'utf-8')).split('\n');
+        content = lines.slice(-tail).join('\n');
+      } else if (head) {
+        const lines = (await fs.readFile(validPath, 'utf-8')).split('\n');
+        content = lines.slice(0, head).join('\n');
+      } else {
+        content = await fs.readFile(validPath, 'utf-8');
+      }
+      return { content: [{ type: "text", text: content }] };
+    });
+
+    this.server.registerTool("get_file_info", {
+      title: "Get File Info",
+      description: "Get information about a file or directory.",
+      inputSchema: { path: z.string() },
+      outputSchema: z.object({
+        size: z.string(),
+        created: z.string(),
+        modified: z.string(),
+        isDirectory: z.boolean()
+      }),
+      annotations: { readOnlyHint: true }
+    }, async ({ path: filePath }) => {
+      const validPath = await validatePath(filePath);
+      const stats = await fs.stat(validPath);
+      return {
+        size: formatSize(stats.size),
+        created: stats.birthtime.toISOString(),
+        modified: stats.mtime.toISOString(),
+        isDirectory: stats.isDirectory()
+      };
+    });
+  }
+
+  setWorkspace(newDir) {
+    this.workspaceDir = newDir;
+    setAllowedDirectories([newDir]);
+    logInfo(`Workspace changed to: ${newDir}`);
+  }
+}
+
 let currentWorkspace = getWorkspaceDir();
+let fsServer = null;
 let fsProcess = null;
 let requestId = 1;
 
