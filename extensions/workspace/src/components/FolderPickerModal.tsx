@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 
+const API_BASE = 'http://localhost:3001';
+
 interface FolderPickerModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -8,22 +10,41 @@ interface FolderPickerModalProps {
 }
 
 export function FolderPickerModal({ isOpen, onClose, onSelect, initialPath }: FolderPickerModalProps) {
-  const [currentPath, setCurrentPath] = useState(initialPath || '');
+  const [currentPath, setCurrentPath] = useState(initialPath || 'D:\\');
   const [items, setItems] = useState<Array<{ name: string; path: string; isDirectory: boolean }>>([]);
   const [loading, setLoading] = useState(false);
+
+  // Reset path when modal opens
+  React.useEffect(() => {
+    if (isOpen) {
+      setCurrentPath(initialPath || 'D:\\');
+    }
+  }, [isOpen, initialPath]);
 
   const browsePath = async (path: string) => {
     setLoading(true);
     try {
-      const url = `/api/workspace/files?path=${encodeURIComponent(path)}`;
-      const response = await fetch(url);
-      if (response.ok) {
-        const data = await response.json();
-        setItems(data.files || []);
-        setCurrentPath(path);
+      const response = await fetch(`${API_BASE}/api/workspace/workspace-extension/browse?path=${encodeURIComponent(path)}`);
+      
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      
+      const data = await response.json();
+      
+      if (data.error) {
+        throw new Error(data.error);
       }
+      
+      const mappedItems = data.items.map((item: any) => ({
+        name: item.name,
+        path: item.path,
+        isDirectory: item.isDirectory
+      }));
+      
+      setItems(mappedItems);
+      setCurrentPath(path);
     } catch (err) {
       console.error('Failed to browse path:', err);
+      alert(`Error: ${err instanceof Error ? err.message : 'Unknown error'}`);
     } finally {
       setLoading(false);
     }

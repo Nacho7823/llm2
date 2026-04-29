@@ -119,5 +119,15 @@ export const llmService = {
     });
     if (!response.ok) throw new Error('Failed to update chat');
     return response.json();
+  },
+
+  async fetchModels(): Promise<string[]> {
+    const response = await fetch(`${API_BASE}/openai/v1/models`);
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error?.message || `Fetch models error: ${response.statusText}`);
+    }
+    const data = await response.json();
+    return data.data?.map((m: any) => m.id).sort() || [];
   }
 };

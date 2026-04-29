@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { chat, streamChat } from '../services/llm.js';
-import { getConfig } from '../config.js';
+import { getConfig, resolveApiKey, resolveBaseUrl } from '../config.js';
 import { 
   convertToInternalMessages, 
   formatSSEChunk, 
@@ -182,4 +182,38 @@ export function registerOpenAIApi(fastify: FastifyInstance): void {
   fastify.post('/api/openai/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, false));
   fastify.post('/api/openai/tools/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, false));
   fastify.post('/api/openai/external/v1/chat/completions', (req, rep) => handleChatRequest(req, rep, true));
+
+  fastify.get('/api/openai/v1/models', async (req, rep) => {
+    const llmConfig = getConfig().llm;
+    const baseUrl = resolveBaseUrl(llmConfig.provider, llmConfig.baseUrl);
+    const apiKey = resolveApiKey(llmConfig.provider, llmConfig.apiKey);
+
+    try {
+      const url = `${baseUrl.replace(/\/$/, '')}/models`;
+      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+
+      const response = await fetch(url, { headers });
+
+      if (!response.ok) {
+        return rep.status(response.status).send({
+          error: {
+            message: `Failed to fetch models: ${response.statusText}`,
+            type: 'server_error'
+          }
+        });
+      }
+
+      const data = await response.json();
+      return rep.send(data);
+    } catch (error) {
+      console.error('[OpenAI Proxy] Fetch Models Error:', error);
+      return rep.status(500).send({
+        error: {
+          message: error instanceof Error ? error.message : 'Failed to fetch models',
+          type: 'server_error'
+        }
+      });
+    }
+  });
 }

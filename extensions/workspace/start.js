@@ -1,63 +1,107 @@
-import { spawn } from 'child_process';
 import { readFileSync, existsSync } from 'fs';
-import { join, resolve, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { spawn } from 'child_process';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const CONFIG_PATH = join(__dirname, '../../config.json');
-
-let filesystemProcess = null;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const EXTENSIONS_DIR = __dirname;
+const PROJECT_ROOT = resolve(EXTENSIONS_DIR, '../..');
+const CONFIG_PATH = join(PROJECT_ROOT, 'config.json');
 
 function getWorkspaceDir() {
   try {
     if (existsSync(CONFIG_PATH)) {
       const config = JSON.parse(readFileSync(CONFIG_PATH, 'utf-8'));
-      return config.openDirectory || process.cwd();
+      if (config.openDirectory) return config.openDirectory;
     }
   } catch (err) {
     console.error('[Workspace] Error reading config:', err.message);
   }
-  return process.cwd();
+  return PROJECT_ROOT;
 }
 
-function startFilesystemServer() {
-  if (filesystemProcess) {
-    console.log('[Workspace] Killing existing filesystem server...');
-    filesystemProcess.kill();
+async function registerMCPServer() {
+  const apiUrl = process.env.API_URL || 'http://localhost:3000';
+  const mcpPort = process.env.MCP_SERVER_PORT || 3001;
+  const mcpUrl = `http://localhost:${mcpPort}`;
+
+  const payload = {
+    type: 'remote',
+    name: 'Workspace Filesystem',
+    url: mcpUrl,
+    enabled: true
+  };
+
+  try {
+    console.log(`[Workspace] Registering remote MCP server at: ${mcpUrl}`);
+    const response = await fetch(`${apiUrl}/api/mcp`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      console.error(`[Workspace] Failed to register MCP server: ${response.status} ${text}`);
+      return;
+    }
+
+    const data = await response.json();
+    console.log(`[Workspace] MCP server registered: ${data.id}`);
+  } catch (err) {
+    console.error('[Workspace] Error registering MCP server:', err.message);
   }
+}
 
-  const workspaceDir = getWorkspaceDir();
-  console.log(`[Workspace] Starting filesystem MCP server for: ${workspaceDir}`);
-
-  filesystemProcess = spawn('npx', ['-y', '@modelcontextprotocol/server-filesystem', workspaceDir], {
-    cwd: __dirname,
+function startMCPServer() {
+  const serverPath = join(EXTENSIONS_DIR, 'mcp-server.js');
+  
+  const child = spawn('node', [serverPath], {
     stdio: 'inherit',
-    shell: true,
     env: { ...process.env }
   });
 
-  filesystemProcess.on('error', (err) => {
-    console.error('[Workspace] Failed to start filesystem server:', err);
+  child.on('exit', (code) => {
+    console.log(`[Workspace] MCP server exited with code ${code}`);
+    process.exit(code);
   });
 
-  filesystemProcess.on('exit', (code) => {
-    console.log(`[Workspace] Filesystem server exited with code ${code}`);
-    filesystemProcess = null;
-    if (code !== 0 && code !== null) {
-      console.log('[Workspace] Server crashed, waiting for restart or config change.');
-    }
-  });
+  return child;
 }
 
-// Watch for config changes (optional: restart on config change)
-// For now, just start once
-startFilesystemServer();
+async function waitForServer(url, timeout = 10000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    try {
+      await fetch(url, { method: 'HEAD' });
+      return true;
+    } catch {
+      await new Promise(r => setTimeout(r, 500));
+    }
+  }
+  return false;
+}
 
-// Handle process termination
+const mcpProcess = startMCPServer();
+
+const mcpPort = process.env.MCP_SERVER_PORT || 3001;
+const mcpUrl = `http://localhost:${mcpPort}`;
+
+console.log('[Workspace] Waiting for MCP server to be ready...');
+const ready = await waitForServer(mcpUrl);
+
+if (ready) {
+  console.log('[Workspace] MCP server is ready, registering...');
+  await registerMCPServer();
+} else {
+  console.error('[Workspace] MCP server failed to start');
+  mcpProcess.kill();
+  process.exit(1);
+}
+
 process.on('SIGINT', () => {
   console.log('[Workspace] Shutting down...');
-  if (filesystemProcess) {
-    filesystemProcess.kill();
-  }
+  mcpProcess.kill();
   process.exit(0);
 });

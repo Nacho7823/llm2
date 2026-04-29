@@ -839,3 +839,243 @@ Request URL: http://127.0.0.1:3000/api/openai/v1/chat/completions
 2026-04-27 23:11:29,775 - lightrag - INFO - [] Process 23328 doc status load doc_status with 0 records
 2026-04-27 23:11:29,777 - uvicorn.error - INFO - Application startup complete.
 2026-04-27 23:11:29,778 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-28 11:11:31,597 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-28 11:11:36,973 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=768 max_token_size=8192
+2026-04-28 11:11:36,977 - lightrag - INFO - Send embedding dimension: True by env var (dimensions=768, has_param=True, binding=openai)
+2026-04-28 11:11:36,990 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-28 11:11:36,998 - lightrag - INFO - Reranking is disabled
+2026-04-28 11:11:50,694 - lightrag - INFO - [] Created new empty graph file: D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml
+2026-04-28 11:11:52,124 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-28 11:11:54,058 - uvicorn.error - INFO - Started server process [13020]
+2026-04-28 11:11:54,058 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-28 11:11:54,064 - lightrag - INFO - [] Process 13020 KV load full_docs with 0 records
+2026-04-28 11:11:54,069 - lightrag - INFO - [] Process 13020 KV load text_chunks with 0 records
+2026-04-28 11:11:54,071 - lightrag - INFO - [] Process 13020 KV load full_entities with 0 records
+2026-04-28 11:11:54,071 - lightrag - INFO - [] Process 13020 KV load full_relations with 0 records
+2026-04-28 11:11:54,089 - lightrag - INFO - [] Process 13020 KV load entity_chunks with 0 records
+2026-04-28 11:11:54,102 - lightrag - INFO - [] Process 13020 KV load relation_chunks with 0 records
+2026-04-28 11:11:54,107 - lightrag - INFO - [] Process 13020 KV load llm_response_cache with 0 records
+2026-04-28 11:11:54,119 - lightrag - INFO - [] Process 13020 doc status load doc_status with 0 records
+2026-04-28 11:11:54,132 - uvicorn.error - INFO - Application startup complete.
+2026-04-28 11:11:54,141 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-28 13:16:51,501 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-28 13:16:52,281 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=768 max_token_size=8192
+2026-04-28 13:16:52,281 - lightrag - INFO - Send embedding dimension: True by env var (dimensions=768, has_param=True, binding=openai)
+2026-04-28 13:16:52,281 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-28 13:16:52,282 - lightrag - INFO - Reranking is disabled
+2026-04-28 13:16:52,923 - lightrag - INFO - [] Created new empty graph file: D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml
+2026-04-28 13:16:53,049 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-28 13:16:53,127 - uvicorn.error - INFO - Started server process [11808]
+2026-04-28 13:16:53,127 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-28 13:16:53,128 - lightrag - INFO - [] Process 11808 KV load full_docs with 0 records
+2026-04-28 13:16:53,129 - lightrag - INFO - [] Process 11808 KV load text_chunks with 0 records
+2026-04-28 13:16:53,130 - lightrag - INFO - [] Process 11808 KV load full_entities with 0 records
+2026-04-28 13:16:53,130 - lightrag - INFO - [] Process 11808 KV load full_relations with 0 records
+2026-04-28 13:16:53,131 - lightrag - INFO - [] Process 11808 KV load entity_chunks with 0 records
+2026-04-28 13:16:53,131 - lightrag - INFO - [] Process 11808 KV load relation_chunks with 0 records
+2026-04-28 13:16:53,131 - lightrag - INFO - [] Process 11808 KV load llm_response_cache with 0 records
+2026-04-28 13:16:53,132 - lightrag - INFO - [] Process 11808 doc status load doc_status with 0 records
+2026-04-28 13:16:53,132 - uvicorn.error - INFO - Application startup complete.
+2026-04-28 13:16:53,133 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-28 13:36:12,045 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-28 13:36:12,793 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=768 max_token_size=8192
+2026-04-28 13:36:12,793 - lightrag - INFO - Send embedding dimension: True by env var (dimensions=768, has_param=True, binding=openai)
+2026-04-28 13:36:12,793 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-28 13:36:12,794 - lightrag - INFO - Reranking is disabled
+2026-04-28 13:36:13,336 - lightrag - INFO - [] Created new empty graph file: D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml
+2026-04-28 13:36:13,431 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-28 13:36:13,494 - uvicorn.error - INFO - Started server process [8028]
+2026-04-28 13:36:13,494 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-28 13:36:13,494 - lightrag - INFO - [] Process 8028 KV load full_docs with 0 records
+2026-04-28 13:36:13,494 - lightrag - INFO - [] Process 8028 KV load text_chunks with 0 records
+2026-04-28 13:36:13,494 - lightrag - INFO - [] Process 8028 KV load full_entities with 0 records
+2026-04-28 13:36:13,494 - lightrag - INFO - [] Process 8028 KV load full_relations with 0 records
+2026-04-28 13:36:13,494 - lightrag - INFO - [] Process 8028 KV load entity_chunks with 0 records
+2026-04-28 13:36:13,494 - lightrag - INFO - [] Process 8028 KV load relation_chunks with 0 records
+2026-04-28 13:36:13,494 - lightrag - INFO - [] Process 8028 KV load llm_response_cache with 0 records
+2026-04-28 13:36:13,494 - lightrag - INFO - [] Process 8028 doc status load doc_status with 0 records
+2026-04-28 13:36:13,494 - uvicorn.error - INFO - Application startup complete.
+2026-04-28 13:36:13,514 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-28 16:01:26,048 - uvicorn.error - INFO - Shutting down
+2026-04-28 16:01:26,160 - uvicorn.error - INFO - Finished server process [8028]
+2026-04-28 16:01:26,191 - lightrag - INFO - Successfully finalized 12 storages
+2026-04-28 16:01:26,276 - uvicorn.error - ERROR - Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\uvicorn\_compat.py", line 30, in asyncio_run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 641, in run_until_complete
+    self.run_forever()
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\windows_events.py", line 321, in run_forever
+    super().run_forever()
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 608, in run_forever
+    self._run_once()
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 1936, in _run_once
+    handle._run()
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\events.py", line 84, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\uvicorn\server.py", line 78, in serve
+    with self.capture_signals():
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\uvicorn\server.py", line 339, in capture_signals
+    signal.raise_signal(captured_signal)
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py", line 157, in _on_sigint
+    raise KeyboardInterrupt()
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\starlette\routing.py", line 645, in lifespan
+    await receive()
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\uvicorn\lifespan\on.py", line 137, in receive
+    return await self.receive_queue.get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\queues.py", line 158, in get
+    await getter
+asyncio.exceptions.CancelledError
+
+2026-04-28 16:01:51,134 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-28 16:01:52,091 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=768 max_token_size=8192
+2026-04-28 16:01:52,091 - lightrag - INFO - Send embedding dimension: True by env var (dimensions=768, has_param=True, binding=openai)
+2026-04-28 16:01:52,092 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-28 16:01:52,093 - lightrag - INFO - Reranking is disabled
+2026-04-28 16:01:52,804 - lightrag - INFO - [] Created new empty graph file: D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml
+2026-04-28 16:01:52,923 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-28 16:01:53,012 - uvicorn.error - INFO - Started server process [22196]
+2026-04-28 16:01:53,012 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-28 16:01:53,012 - lightrag - INFO - [] Process 22196 KV load full_docs with 0 records
+2026-04-28 16:01:53,013 - lightrag - INFO - [] Process 22196 KV load text_chunks with 0 records
+2026-04-28 16:01:53,013 - lightrag - INFO - [] Process 22196 KV load full_entities with 0 records
+2026-04-28 16:01:53,013 - lightrag - INFO - [] Process 22196 KV load full_relations with 0 records
+2026-04-28 16:01:53,014 - lightrag - INFO - [] Process 22196 KV load entity_chunks with 0 records
+2026-04-28 16:01:53,014 - lightrag - INFO - [] Process 22196 KV load relation_chunks with 0 records
+2026-04-28 16:01:53,015 - lightrag - INFO - [] Process 22196 KV load llm_response_cache with 0 records
+2026-04-28 16:01:53,015 - lightrag - INFO - [] Process 22196 doc status load doc_status with 0 records
+2026-04-28 16:01:53,015 - uvicorn.error - INFO - Application startup complete.
+2026-04-28 16:01:53,016 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-28 16:47:00,201 - uvicorn.error - INFO - Shutting down
+2026-04-28 16:47:00,366 - uvicorn.error - INFO - Waiting for application shutdown.
+2026-04-28 16:47:00,429 - lightrag - INFO - Successfully finalized 12 storages
+2026-04-28 16:47:00,445 - uvicorn.error - INFO - Application shutdown complete.
+2026-04-28 16:47:00,460 - uvicorn.error - INFO - Finished server process [22196]
+2026-04-28 16:47:07,231 - lightrag - INFO - OpenAI LLM Options: {}
+2026-04-28 16:47:07,829 - lightrag - INFO - Embedding config: binding=openai model=text-embedding-embeddinggemma-300m-qat embedding_dim=768 max_token_size=8192
+2026-04-28 16:47:07,829 - lightrag - INFO - Send embedding dimension: True by env var (dimensions=768, has_param=True, binding=openai)
+2026-04-28 16:47:07,829 - lightrag - INFO - Embedding max_token_size: 8192 (from openai provider default)
+2026-04-28 16:47:07,829 - lightrag - INFO - Reranking is disabled
+2026-04-28 16:47:08,359 - lightrag - INFO - [] Created new empty graph file: D:\projects\modlm\app\extensions\rag\rag_storage\graph_chunk_entity_relation.graphml
+2026-04-28 16:47:08,454 - lightrag - INFO - WebUI assets mounted at /webui
+2026-04-28 16:47:08,530 - uvicorn.error - INFO - Started server process [3264]
+2026-04-28 16:47:08,530 - uvicorn.error - INFO - Waiting for application startup.
+2026-04-28 16:47:08,530 - lightrag - INFO - [] Process 3264 KV load full_docs with 0 records
+2026-04-28 16:47:08,530 - lightrag - INFO - [] Process 3264 KV load text_chunks with 0 records
+2026-04-28 16:47:08,530 - lightrag - INFO - [] Process 3264 KV load full_entities with 0 records
+2026-04-28 16:47:08,530 - lightrag - INFO - [] Process 3264 KV load full_relations with 0 records
+2026-04-28 16:47:08,530 - lightrag - INFO - [] Process 3264 KV load entity_chunks with 0 records
+2026-04-28 16:47:08,530 - lightrag - INFO - [] Process 3264 KV load relation_chunks with 0 records
+2026-04-28 16:47:08,530 - lightrag - INFO - [] Process 3264 KV load llm_response_cache with 0 records
+2026-04-28 16:47:08,537 - lightrag - INFO - [] Process 3264 doc status load doc_status with 0 records
+2026-04-28 16:47:08,537 - uvicorn.error - INFO - Application startup complete.
+2026-04-28 16:47:08,537 - uvicorn.error - INFO - Uvicorn running on http://127.0.0.1:9621 (Press CTRL+C to quit)
+2026-04-28 23:24:27,518 - uvicorn.error - INFO - Shutting down
+2026-04-28 23:24:27,839 - uvicorn.error - INFO - Finished server process [3264]
+2026-04-28 23:24:28,602 - uvicorn.error - ERROR - Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\uvicorn\_compat.py", line 30, in asyncio_run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 641, in run_until_complete
+    self.run_forever()
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\windows_events.py", line 321, in run_forever
+    super().run_forever()
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 608, in run_forever
+    self._run_once()
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\base_events.py", line 1936, in _run_once
+    handle._run()
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\events.py", line 84, in _run
+    self._context.run(self._callback, *self._args)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\uvicorn\server.py", line 78, in serve
+    with self.capture_signals():
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\contextlib.py", line 144, in __exit__
+    next(self.gen)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\uvicorn\server.py", line 339, in capture_signals
+    signal.raise_signal(captured_signal)
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\runners.py", line 157, in _on_sigint
+    raise KeyboardInterrupt()
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\lightrag\api\lightrag_server.py", line 361, in lifespan
+    yield
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\fastapi\routing.py", line 219, in merged_lifespan
+    yield None  # old ASGI compatibility
+    ^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\fastapi\routing.py", line 219, in merged_lifespan
+    yield None  # old ASGI compatibility
+    ^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\fastapi\routing.py", line 219, in merged_lifespan
+    yield None  # old ASGI compatibility
+    ^^^^^^^^^^
+  [Previous line repeated 1 more time]
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\starlette\routing.py", line 645, in lifespan
+    await receive()
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\uvicorn\lifespan\on.py", line 137, in receive
+    return await self.receive_queue.get()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\asyncio\queues.py", line 158, in get
+    await getter
+asyncio.exceptions.CancelledError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\starlette\routing.py", line 638, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\contextlib.py", line 231, in __aexit__
+    await self.gen.athrow(typ, value, traceback)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\fastapi\routing.py", line 216, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\contextlib.py", line 231, in __aexit__
+    await self.gen.athrow(typ, value, traceback)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\fastapi\routing.py", line 216, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\contextlib.py", line 231, in __aexit__
+    await self.gen.athrow(typ, value, traceback)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\fastapi\routing.py", line 216, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\contextlib.py", line 231, in __aexit__
+    await self.gen.athrow(typ, value, traceback)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\fastapi\routing.py", line 216, in merged_lifespan
+    async with original_context(app) as maybe_original_state:
+  File "C:\Users\imsac\AppData\Roaming\uv\python\cpython-3.11-windows-x86_64-none\Lib\contextlib.py", line 231, in __aexit__
+    await self.gen.athrow(typ, value, traceback)
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\lightrag\api\lightrag_server.py", line 365, in lifespan
+    await rag.finalize_storages()
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\lightrag\lightrag.py", line 822, in finalize_storages
+    await storage.finalize()
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\lightrag\kg\json_kv_impl.py", line 307, in finalize
+    await self.index_done_callback()
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\lightrag\kg\json_kv_impl.py", line 78, in index_done_callback
+    async with self._storage_lock:
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\lightrag\kg\shared_storage.py", line 1539, in __aenter__
+    result = await ctx.__aenter__()
+             ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\lightrag\kg\shared_storage.py", line 853, in __aenter__
+    lock = self._parent._get_lock_for_key(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\lightrag\kg\shared_storage.py", line 630, in _get_lock_for_key
+    async_lock = self._get_or_create_async_lock(combined_key)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\imsac\AppData\Local\uv\cache\archive-v0\XLVOWgVuoBOOhe3Ew0cqK\Lib\site-packages\lightrag\kg\shared_storage.py", line 578, in _get_or_create_async_lock
+    async_lock = self._async_lock.get(combined_key)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+

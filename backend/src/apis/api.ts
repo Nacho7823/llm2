@@ -7,7 +7,6 @@ import type { CustomAgent } from '../../../shared/types/agent.js';
 import { registerExtensionsApi } from './extensionsApi.js';
 import { registerMCPApi } from './mcpApi.js';
 import { registerOpenAIApi } from './openaiApi.js';
-import { registerWorkspaceApi } from './workspaceApi.js';
 
 import { chatService } from '../services/ChatService.js';
 
@@ -16,7 +15,6 @@ function registerApi(fastify: FastifyInstance): void {
   registerExtensionsApi(fastify);
   registerMCPApi(fastify);
   registerOpenAIApi(fastify);
-  registerWorkspaceApi(fastify);
 
   fastify.get('/api/health', async () => ({ status: 'ok' }));
 

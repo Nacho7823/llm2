@@ -6,3 +6,7 @@ node_modules
 dist
 .claude
 config.json
+.superpowers
+agents.json
+chats.json
+scratch 

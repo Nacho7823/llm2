@@ -64,6 +64,7 @@ class FilesystemServer {
     this.workspaceDir = workspaceDir;
     this.server = null;
     this.transport = null;
+    this.toolHandlers = new Map();
   }
 
   async start() {
@@ -86,21 +87,32 @@ class FilesystemServer {
     logInfo(`MCP Server started with workspace: ${this.workspaceDir}`);
   }
 
+  async callTool(name, args) {
+    const handler = this.toolHandlers.get(name);
+    if (!handler) {
+      throw new Error(`Tool ${name} not found`);
+    }
+    return await handler(args);
+  }
+
   registerTools() {
-    this.server.registerTool("list_directory", {
-      title: "List Directory",
-      description: "Get a detailed listing of all files and directories in a specified path.",
-      inputSchema: { path: z.string() },
-      outputSchema: { content: z.string() },
-      annotations: { readOnlyHint: true }
-    }, async ({ path: dirPath }) => {
+    const listDirHandler = async ({ path: dirPath }) => {
       const validPath = await validatePath(dirPath);
       const entries = await fs.readdir(validPath, { withFileTypes: true });
       const formatted = entries
         .map(e => `${e.isDirectory() ? "[DIR]" : "[FILE]"} ${e.name}`)
         .join("\n");
       return { content: [{ type: "text", text: formatted }] };
-    });
+    };
+    this.toolHandlers.set("list_directory", listDirHandler);
+    
+    this.server.registerTool("list_directory", {
+      title: "List Directory",
+      description: "Get a detailed listing of all files and directories in a specified path.",
+      inputSchema: { path: z.string() },
+      outputSchema: { content: z.string() },
+      annotations: { readOnlyHint: true }
+    }, listDirHandler);
 
     this.server.registerTool("read_text_file", {
       title: "Read Text File",
@@ -295,8 +307,31 @@ const server = http.createServer(async (req, res) => {
     }
     
     if (method === 'tools/call') {
-      res.writeHead(200);
-      res.end(JSON.stringify({ jsonrpc: '2.0', id, result: { content: [] } }));
+      const toolName = params?.name;
+      const toolArgs = params?.arguments || {};
+      
+      if (!toolName) {
+        res.writeHead(400);
+        res.end(JSON.stringify({ jsonrpc: '2.0', id, error: { code: -32602, message: 'Missing tool name' } }));
+        return;
+      }
+      
+      try {
+        if (fsServer && fsServer.toolHandlers && fsServer.toolHandlers.has(toolName)) {
+          const handler = fsServer.toolHandlers.get(toolName);
+          const result = await handler(toolArgs);
+          res.writeHead(200);
+          res.end(JSON.stringify({ jsonrpc: '2.0', id, result }));
+        } else {
+          logError(`Tool not found: ${toolName}`);
+          res.writeHead(200);
+          res.end(JSON.stringify({ jsonrpc: '2.0', id, result: { content: [], isError: true } }));
+        }
+      } catch (err) {
+        logError(`Tool execution failed: ${err.message}`);
+        res.writeHead(200);
+        res.end(JSON.stringify({ jsonrpc: '2.0', id, result: { content: [{ type: "text", text: err.message }], isError: true } }));
+      }
       return;
     }
     

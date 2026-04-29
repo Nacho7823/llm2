@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AppConfig, MCPServer } from '../../../shared/types';
 import { configService } from '../services';
+import { llmService } from '../services/llmService';
 
 interface SettingsProps {
   config: AppConfig;
@@ -23,6 +24,9 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
   const [isSaving, setIsSaving] = useState(false);
   const [isTestingLLM, setIsTestingLLM] = useState(false);
   const [llmTestResult, setLlmTestResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [isFetchingModels, setIsFetchingModels] = useState(false);
+  const [fetchModelsError, setFetchModelsError] = useState<string | null>(null);
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [mcpServers, setMcpServers] = useState<Record<string, MCPServer>>(
     config.mcp?.servers || config.mcp || {}
   );
@@ -198,6 +202,22 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
     }
   };
 
+  const handleFetchModels = async () => {
+    setIsFetchingModels(true);
+    setFetchModelsError(null);
+    try {
+      const models = await llmService.fetchModels();
+      setAvailableModels(models);
+      if (models.length > 0 && !models.includes(localLLM.model)) {
+        setLocalLLM(prev => ({ ...prev, model: models[0] }));
+      }
+    } catch (error) {
+      setFetchModelsError(error instanceof Error ? error.message : 'Failed to fetch models');
+    } finally {
+      setIsFetchingModels(false);
+    }
+  };
+
   const renderContent = () => {
     switch (activeTab) {
       case 'llm':
@@ -226,13 +246,60 @@ export function Settings({ config, onUpdateLLM, onUpdateUI, onReset }: SettingsP
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[var(--text)] uppercase tracking-wider mb-2">Model</label>
-                  <input
-                    type="text"
-                    value={localLLM.model}
-                    onChange={(e) => setLocalLLM({ ...localLLM, model: e.target.value })}
-                    className="w-full rounded-lg border border-[var(--border)] p-3 bg-[var(--bg)] text-[var(--text-h)] focus:border-[var(--accent)] focus:outline-none"
-                    placeholder="gpt-4o"
-                  />
+                  <div className="space-y-2">
+                    <div className="flex gap-2">
+                      <select
+                        value={availableModels.includes(localLLM.model) ? localLLM.model : '__custom__'}
+                        onChange={(e) => {
+                          if (e.target.value === '__custom__') {
+                            setLocalLLM({ ...localLLM, model: '' });
+                          } else {
+                            setLocalLLM({ ...localLLM, model: e.target.value });
+                          }
+                        }}
+                        className="flex-1 rounded-lg border border-[var(--border)] p-3 bg-[var(--bg)] text-[var(--text-h)] focus:border-[var(--accent)] focus:outline-none"
+                      >
+                        {availableModels.length === 0 && (
+                          <option value="__custom__">Enter custom model...</option>
+                        )}
+                        {availableModels.map((model) => (
+                          <option key={model} value={model}>{model}</option>
+                        ))}
+                        {availableModels.length > 0 && (
+                          <option value="__custom__">Custom...</option>
+                        )}
+                      </select>
+                      <button
+                        onClick={handleFetchModels}
+                        disabled={isFetchingModels}
+                        className="px-3 py-2 bg-[var(--bg)] border border-[var(--border)] text-[var(--text)] hover:border-[var(--accent)] rounded-lg text-xs font-medium disabled:opacity-50 transition-all"
+                        title="Fetch available models"
+                      >
+                        {isFetchingModels ? (
+                          <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+                          </svg>
+                        ) : (
+                          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
+                    {!availableModels.includes(localLLM.model) && localLLM.model && (
+                      <input
+                        type="text"
+                        value={localLLM.model}
+                        onChange={(e) => setLocalLLM({ ...localLLM, model: e.target.value })}
+                        className="w-full rounded-lg border border-[var(--border)] p-3 bg-[var(--bg)] text-[var(--text-h)] focus:border-[var(--accent)] focus:outline-none"
+                        placeholder="Enter custom model name"
+                      />
+                    )}
+                    {fetchModelsError && (
+                      <p className="text-xs text-red-500">{fetchModelsError}</p>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-bold text-[var(--text)] uppercase tracking-wider mb-2">API Key</label>

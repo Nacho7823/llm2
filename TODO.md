@@ -10,3 +10,9 @@ el panel de la derecha de la pestaña chat debe ser donde se muestra la configur
 [ ] add subagentsflows mcp
 
 [ ] fix chat input in [./extensions/subagentsflows], mcp tool may can send message to chat(and dispatch the flow)
+
+[ ] agregar soporte imagenes
+
+[ ] agregar soporte audio
+
+[ ] arreglar estilo

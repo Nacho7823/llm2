@@ -44,7 +44,14 @@
           "@pageindex/mcp"
         ],
         "enabled": false
-       }
+      },
+      "workspace-filesystem": {
+        "type": "remote",
+        "name": "Workspace Filesystem",
+        "url": "http://localhost:3001",
+        "enabled": true
+      }
     }
-  }
+  },
+  "openDirectory": "D:\\"
 }

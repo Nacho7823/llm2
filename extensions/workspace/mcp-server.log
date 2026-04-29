@@ -1,0 +1,108 @@
+[2026-04-29T00:44:54.754Z] [INFO] HTTP HEAD /
+[2026-04-29T00:44:55.000Z] [INFO] Read workingDirectory from local file: D:\facultad
+[2026-04-29T00:44:55.564Z] [INFO] HTTP GET /api/workspace/workspace-extension/get-directory
+[2026-04-29T00:44:55.566Z] [INFO] Handling get-directory request
+[2026-04-29T00:44:55.567Z] [INFO] Read workingDirectory from local file: D:\facultad
+[2026-04-29T00:44:55.599Z] [INFO] HTTP POST /
+[2026-04-29T00:44:55.601Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T00:45:07.926Z] [INFO] HTTP GET /api/workspace/workspace-extension/browse?path=D%3A%5C
+[2026-04-29T00:45:09.584Z] [INFO] HTTP OPTIONS /api/workspace/workspace-extension/set-directory
+[2026-04-29T00:45:09.588Z] [INFO] HTTP POST /api/workspace/workspace-extension/set-directory
+[2026-04-29T00:45:09.591Z] [INFO] Saved working directory to: D:\
+[2026-04-29T00:45:09.592Z] [INFO] Workspace changed to: D:\
+[2026-04-29T00:45:09.602Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T00:45:09.604Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T00:45:09.606Z] [INFO] HTTP POST /
+[2026-04-29T00:45:09.609Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T00:45:19.668Z] [INFO] HTTP POST /
+[2026-04-29T00:45:19.670Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T00:53:47.304Z] [INFO] HTTP GET /api/workspace/workspace-extension/get-directory
+[2026-04-29T00:53:47.307Z] [INFO] Handling get-directory request
+[2026-04-29T00:53:47.309Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T00:53:47.326Z] [INFO] HTTP POST /
+[2026-04-29T00:53:47.340Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T01:23:37.023Z] [INFO] HTTP GET /api/workspace/workspace-extension/get-directory
+[2026-04-29T01:23:37.024Z] [INFO] Handling get-directory request
+[2026-04-29T01:23:37.024Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T01:23:37.036Z] [INFO] HTTP POST /
+[2026-04-29T01:23:37.036Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T01:23:45.348Z] [INFO] HTTP HEAD /
+[2026-04-29T01:23:45.564Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T01:23:47.022Z] [INFO] HTTP HEAD /
+[2026-04-29T01:23:47.210Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T01:23:47.682Z] [INFO] HTTP GET /api/workspace/workspace-extension/get-directory
+[2026-04-29T01:23:47.684Z] [INFO] Handling get-directory request
+[2026-04-29T01:23:47.686Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T01:23:47.713Z] [INFO] HTTP POST /
+[2026-04-29T01:23:47.715Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T01:24:01.459Z] [INFO] HTTP GET /api/workspace/workspace-extension/get-directory
+[2026-04-29T01:24:01.460Z] [INFO] Handling get-directory request
+[2026-04-29T01:24:01.461Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T01:24:01.482Z] [INFO] HTTP POST /
+[2026-04-29T01:24:01.483Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T01:40:40.416Z] [INFO] HTTP GET /health
+[2026-04-29T01:40:40.430Z] [INFO] HTTP GET /api/workspace/workspace-extension/get-directory
+[2026-04-29T01:40:40.430Z] [INFO] Handling get-directory request
+[2026-04-29T01:40:40.432Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T01:40:40.439Z] [INFO] HTTP POST /api/workspace/workspace-extension/set-directory
+[2026-04-29T01:40:40.440Z] [INFO] Saved working directory to: D:\compilers
+[2026-04-29T01:40:40.441Z] [INFO] Workspace changed to: D:\compilers
+[2026-04-29T01:40:40.451Z] [INFO] Read workingDirectory from local file: D:\compilers
+[2026-04-29T01:40:40.452Z] [INFO] Read workingDirectory from local file: D:\compilers
+[2026-04-29T01:40:40.453Z] [INFO] HTTP GET /api/workspace/workspace-extension/browse?path=D%3A%5Ccompilers
+[2026-04-29T01:40:40.459Z] [INFO] HTTP POST /
+[2026-04-29T01:40:40.460Z] [INFO] JSON-RPC initialize (id: 1)
+[2026-04-29T01:40:40.464Z] [INFO] HTTP POST /
+[2026-04-29T01:40:40.465Z] [INFO] JSON-RPC tools/list (id: 1)
+[2026-04-29T01:40:40.468Z] [INFO] HTTP POST /
+[2026-04-29T01:40:40.469Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T01:58:16.057Z] [INFO] HTTP GET /api/workspace/workspace-extension/get-directory
+[2026-04-29T01:58:16.059Z] [INFO] Handling get-directory request
+[2026-04-29T01:58:16.061Z] [INFO] Read workingDirectory from local file: D:\compilers
+[2026-04-29T01:58:16.084Z] [INFO] HTTP POST /
+[2026-04-29T01:58:16.085Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T02:15:26.933Z] [INFO] HTTP POST /
+[2026-04-29T02:15:26.937Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T02:20:21.539Z] [INFO] Read workingDirectory from local file: D:\compilers
+[2026-04-29T02:20:21.568Z] [INFO] HTTP server running on http://0.0.0.0:3001
+[2026-04-29T02:20:21.569Z] [INFO] Read workingDirectory from local file: D:\compilers
+[2026-04-29T02:20:21.580Z] [INFO] MCP Server started with workspace: D:\compilers
+[2026-04-29T02:20:21.581Z] [INFO] FilesystemServer started successfully
+[2026-04-29T02:22:36.365Z] [INFO] Read workingDirectory from local file: D:\compilers
+[2026-04-29T02:22:36.395Z] [INFO] HTTP server running on http://0.0.0.0:3001
+[2026-04-29T02:22:36.396Z] [INFO] Read workingDirectory from local file: D:\compilers
+[2026-04-29T02:22:36.409Z] [INFO] MCP Server started with workspace: D:\compilers
+[2026-04-29T02:22:36.409Z] [INFO] FilesystemServer started successfully
+[2026-04-29T02:22:54.354Z] [INFO] Read workingDirectory from local file: D:\compilers
+[2026-04-29T02:23:04.392Z] [INFO] HTTP POST /
+[2026-04-29T02:23:04.397Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T02:23:49.155Z] [INFO] HTTP GET /api/workspace/workspace-extension/get-directory
+[2026-04-29T02:23:49.156Z] [INFO] Handling get-directory request
+[2026-04-29T02:23:49.157Z] [INFO] Read workingDirectory from local file: D:\compilers
+[2026-04-29T02:23:49.181Z] [INFO] HTTP POST /
+[2026-04-29T02:23:49.182Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T02:23:49.806Z] [INFO] HTTP GET /api/workspace/workspace-extension/get-directory
+[2026-04-29T02:23:49.806Z] [INFO] Handling get-directory request
+[2026-04-29T02:23:49.807Z] [INFO] Read workingDirectory from local file: D:\compilers
+[2026-04-29T02:23:49.904Z] [INFO] HTTP POST /
+[2026-04-29T02:23:49.905Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T02:23:52.606Z] [INFO] HTTP GET /api/workspace/workspace-extension/browse?path=D%3A%5Ccompilers
+[2026-04-29T02:23:57.073Z] [INFO] HTTP GET /api/workspace/workspace-extension/browse?path=D%3A%5C
+[2026-04-29T02:23:58.059Z] [INFO] HTTP OPTIONS /api/workspace/workspace-extension/set-directory
+[2026-04-29T02:23:58.064Z] [INFO] HTTP POST /api/workspace/workspace-extension/set-directory
+[2026-04-29T02:23:58.069Z] [INFO] Saved working directory to: D:\
+[2026-04-29T02:23:58.070Z] [INFO] Workspace changed to: D:\
+[2026-04-29T02:23:58.089Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T02:23:58.093Z] [INFO] Read workingDirectory from local file: D:\
+[2026-04-29T02:23:58.097Z] [INFO] HTTP POST /
+[2026-04-29T02:23:58.100Z] [INFO] JSON-RPC tools/call (id: 1)
+[2026-04-29T02:24:08.469Z] [INFO] HTTP GET /api/workspace/workspace-extension/browse?path=D%3A%5Cfacultad
+[2026-04-29T02:24:09.835Z] [INFO] HTTP GET /api/workspace/workspace-extension/browse?path=D%3A%5Cfacultad%5CsistemasDeGestion
+[2026-04-29T02:24:10.332Z] [INFO] HTTP OPTIONS /api/workspace/workspace-extension/set-directory
+[2026-04-29T02:24:10.336Z] [INFO] HTTP POST /api/workspace/workspace-extension/set-directory
+[2026-04-29T02:24:10.340Z] [INFO] Saved working directory to: D:\facultad\sistemasDeGestion
+[2026-04-29T02:24:10.344Z] [INFO] Workspace changed to: D:\facultad\sistemasDeGestion
+[2026-04-29T02:24:10.373Z] [INFO] Read workingDirectory from local file: D:\facultad\sistemasDeGestion
+[2026-04-29T02:24:10.394Z] [INFO] Read workingDirectory from local file: D:\facultad\sistemasDeGestion
+[2026-04-29T02:24:10.401Z] [INFO] HTTP POST /
+[2026-04-29T02:24:10.405Z] [INFO] JSON-RPC tools/call (id: 1)

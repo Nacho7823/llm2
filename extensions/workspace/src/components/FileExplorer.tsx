@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
 
+const API_BASE = 'http://localhost:3000';
+
+function join(...parts: string[]) {
+  return parts.join('/').replace(/\/+/g, '/');
+}
+
 interface FileInfo {
   name: string;
   path: string;
@@ -8,29 +14,122 @@ interface FileInfo {
   updatedAt: number;
 }
 
-export function FileExplorer() {
+export function FileExplorer({ workspaceDir }: { workspaceDir: string }) {
   const [files, setFiles] = useState<FileInfo[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const fetchFiles = async () => {
+    if (!workspaceDir) return;
+    
     setLoading(true);
-    try {
-      const response = await fetch('/api/workspace/files');
-      if (!response.ok) throw new Error('Failed to fetch files');
-      const data = await response.json();
-      setFiles(data.files || []);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unknown error');
-    } finally {
-      setLoading(false);
+    setError(null);
+    
+    for (let attempt = 0; attempt < 10; attempt++) {
+      try {
+        const response = await fetch(`${API_BASE}/api/extensions/workspace/call`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            method: 'mcp.callTool',
+            args: {
+              toolName: 'workspace-filesystem_list_directory',
+              arguments: { path: workspaceDir }
+            }
+          })
+        });
+
+        if (!response.ok) {
+          if (response.status === 500 && attempt < 4) {
+            // Wait longer between retries - MCP restart can take time
+            await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
+            continue;
+          }
+          throw new Error('Failed to fetch files');
+        }
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          throw new Error(data.error.message || 'MCP tool error');
+        }
+        
+        if (data.result?.isError) {
+          const errorText = data.result.content?.[0]?.text || 'Unknown error';
+          throw new Error(errorText);
+        }
+        
+        const contentText = data.result?.content?.[0]?.text;
+        if (!contentText) {
+          setFiles([]);
+          setError(null);
+          return;
+        }
+        
+        if (contentText.startsWith('Access denied') || contentText.includes('not in')) {
+          throw new Error(contentText);
+        }
+        
+        let mcpFiles: any[] = [];
+        
+        try {
+          mcpFiles = JSON.parse(contentText);
+        } catch (parseErr) {
+          const lines = contentText.trim().split('\n');
+          mcpFiles = lines
+            .map(line => {
+              const match = line.match(/^\[(FILE|DIR)\]\s*(.+)$/);
+              if (match) {
+                return {
+                  name: match[2].trim(),
+                  type: match[1] === 'DIR' ? 'directory' : 'file',
+                  path: join(workspaceDir, match[2].trim())
+                };
+              }
+              return null;
+            })
+            .filter(Boolean);
+        }
+        
+        if (mcpFiles.length === 0) {
+          setFiles([]);
+          setError(null);
+          return;
+        }
+        
+        const mappedFiles: FileInfo[] = mcpFiles.map((file: any) => ({
+          name: file.name,
+          path: file.path,
+          isDirectory: file.type === 'directory',
+          size: file.size || 0,
+          updatedAt: Date.now()
+        }));
+        
+        setFiles(mappedFiles);
+        setError(null);
+        return;
+      } catch (err) {
+        if (attempt < 2) {
+          await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+        }
+      }
     }
+    
+    setError('Failed to load files');
+    setLoading(false);
   };
 
   useEffect(() => {
-    fetchFiles();
-  }, []);
+    if (workspaceDir) {
+      fetchFiles();
+    }
+  }, [workspaceDir]);
+
+  useEffect(() => {
+    const handleRefresh = () => fetchFiles();
+    window.addEventListener('refresh-files', handleRefresh);
+    return () => window.removeEventListener('refresh-files', handleRefresh);
+  }, [workspaceDir]);
 
   if (loading && files.length === 0) {
     return (

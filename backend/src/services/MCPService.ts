@@ -20,8 +20,14 @@ export class MCPService {
     const servers = getConfig().mcp.servers;
     const allTools: Array<{ name: string; description: string; inputSchema: object }> = [];
 
+    console.log('[MCPService] getToolsForLLM() called');
+    console.log('[MCPService] Servers config:', JSON.stringify(Object.keys(servers)));
+
     for (const [id, server] of Object.entries(servers)) {
-      if (!server.enabled) continue;
+      if (!server.enabled) {
+        console.log(`[MCPService] Server ${server.name} (${id}) is disabled, skipping`);
+        continue;
+      }
 
       try {
         if (server.type === 'remote' && server.url) {
@@ -56,11 +62,14 @@ export class MCPService {
             }
           }
         }
- else if (server.type === 'local' && server.command) {
+        else if (server.type === 'local' && server.command) {
+          console.log(`[MCPService] Fetching tools from local server: ${server.name}`, server.command);
           const client = await this.getLocalClient(id, server.command);
           const result = await client.listTools();
           const tools = result?.tools || [];
           
+          console.log(`[MCPService] Local server ${server.name} returned ${tools.length} tools`);
+
           for (const tool of tools) {
             allTools.push({
               name: `${id}_${String(tool.name)}`,
@@ -74,6 +83,7 @@ export class MCPService {
       }
     }
 
+    console.log(`[MCPService] Total tools for LLM: ${allTools.length}`, allTools.map(t => t.name));
     return allTools;
   }
 
@@ -125,22 +135,33 @@ export class MCPService {
     const config = getConfig();
     const openDir = config.openDirectory || process.cwd();
 
+    console.log(`[MCPService] getLocalClient(${serverId})`);
+    console.log(`[MCPService] openDirectory from config: ${config.openDirectory}`);
+    console.log(`[MCPService] Using directory: ${openDir}`);
+    console.log(`[MCPService] Original command:`, command);
+
     // Replace placeholders in command
     const processedCommand = command.map(arg => arg.replace('{openDirectory}', openDir));
+
+    console.log(`[MCPService] Processed command:`, processedCommand);
 
     const commandKey = processedCommand.join('\u0000');
     const existing = this.localClients.get(serverId);
 
     if (existing && existing.commandKey === commandKey) {
+      console.log(`[MCPService] Reusing existing client for ${serverId}`);
       return existing.client;
     }
 
     if (existing) {
+      console.log(`[MCPService] Command changed, closing existing client for ${serverId}`);
       await this.closeLocalClient(serverId);
     }
 
+    console.log(`[MCPService] Creating new MCP client for ${serverId}...`);
     const instance = await mcpClientFactory.createLocalClient(serverId, processedCommand);
     this.localClients.set(serverId, { ...instance, commandKey });
+    console.log(`[MCPService] MCP client created successfully for ${serverId}`);
     return instance.client;
   }
 
